@@ -1,0 +1,22 @@
+Python=3.12.10 Django=5.2.19
+Database=postgresql
+Source bundle SHA256=d99ee467bd902d0ff6037d67443bfcb713ab0e74e57dc7447ff708c057ebc1aa
+A11 started_at=2026-12-21T11:12:35.210085+00:00
+D01 expected=AUTHENTICATED/200 observed=AUTHENTICATED/200
+D02 expected=AUTHENTICATED/200 observed=AUTHENTICATED/200
+D03 expected=AUTHENTICATED/200 observed=AUTHENTICATED/200
+D04 expected=AUTHENTICATED/200 observed=AUTHENTICATED/200
+D05 expected=AUTHENTICATED/200 observed=AUTHENTICATED/200
+Before new login: G01 has 2 active bindings
+New login COMMIT returned at 2026-12-21T11:12:35.417880+00:00
+A11: probe data cleaned
+
+{
+  "case": "A11",
+  "variant": "mutant",
+  "observed": "FAIL",
+  "exception": "AssertionError",
+  "failure_line": "assert original_snapshot() == before",
+  "cleanup_assertions_completed": true,
+  "experiment_expected": true
+}

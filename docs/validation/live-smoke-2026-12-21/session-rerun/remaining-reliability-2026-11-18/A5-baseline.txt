@@ -1,0 +1,27 @@
+Python=3.12.10 Django=5.2.19
+Database=postgresql
+Source bundle SHA256=fbc2cd489a6a226dbb8739e10b0a03b43fc5b45451b3b66aa52a1c3a26375aac
+Scope: verified-login service, PostgreSQL session backend, /private/
+
+A5 started_at=2026-12-21T11:12:33.555501+00:00
+Before revocation: all 5 sessions authenticated, HTTP 200
+Revocation COMMIT returned at 2026-12-21T11:12:33.754529+00:00
+D01 expected=INVALIDATED/403 observed=INVALIDATED/403
+D02 expected=INVALIDATED/403 observed=INVALIDATED/403
+D03 expected=AUTHENTICATED/200 observed=AUTHENTICATED/200
+D04 expected=AUTHENTICATED/200 observed=AUTHENTICATED/200
+D05 expected=AUTHENTICATED/200 observed=AUTHENTICATED/200
+A5: PASS
+A5: probe data cleaned
+
+All A3/A4/A5 cases passed: OK
+
+{
+  "case": "A5",
+  "variant": "baseline",
+  "observed": "PASS",
+  "exception": null,
+  "failure_line": null,
+  "cleanup_assertions_completed": true,
+  "experiment_expected": true
+}

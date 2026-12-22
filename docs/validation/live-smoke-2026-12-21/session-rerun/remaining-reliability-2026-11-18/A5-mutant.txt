@@ -1,0 +1,21 @@
+Python=3.12.10 Django=5.2.19
+Database=postgresql
+Source bundle SHA256=fbc2cd489a6a226dbb8739e10b0a03b43fc5b45451b3b66aa52a1c3a26375aac
+Scope: verified-login service, PostgreSQL session backend, /private/
+
+A5 started_at=2026-12-21T11:12:33.880535+00:00
+Before revocation: all 5 sessions authenticated, HTTP 200
+Revocation COMMIT returned at 2026-12-21T11:12:34.081876+00:00
+D01 expected=INVALIDATED/403 observed=INVALIDATED/403
+D02 expected=INVALIDATED/403 observed=INVALIDATED/403
+A5: probe data cleaned
+
+{
+  "case": "A5",
+  "variant": "mutant",
+  "observed": "FAIL",
+  "exception": "AssertionError",
+  "failure_line": "assert control_snapshot() == before_controls",
+  "cleanup_assertions_completed": true,
+  "experiment_expected": true
+}

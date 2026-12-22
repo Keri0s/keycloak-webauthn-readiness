@@ -28,7 +28,7 @@ và chạy lại để nạp bản sửa:
 
 ```powershell
 cd D:\Projects\Do-an-thuctap-totnghiep\apps\lab
-.\.venv\Scripts\python.exe manage.py runserver 0.0.0.0:18000 --noreload
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:18000 --noreload
 ```
 
 Kiểm thử hồi quy offline (không kết nối Keycloak hoặc tạo database):
@@ -76,7 +76,7 @@ Sau khi hoàn tất các điều kiện hạ tầng bên dưới:
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py check
 # Liên kết ExternalIdentity (không dùng mật khẩu nội bộ) rồi chạy dev server:
-.\.venv\Scripts\python.exe manage.py runserver 0.0.0.0:18000 --noreload
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:18000 --noreload
 ```
 
 Điều kiện hạ tầng cần chuẩn bị trước khi migrate/chạy (chưa tự động hóa):

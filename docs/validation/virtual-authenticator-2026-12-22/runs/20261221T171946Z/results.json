@@ -1,0 +1,140 @@
+{
+  "started_utc": "2026-12-21T17:19:47.277Z",
+  "user": "lab-user-02",
+  "browser": "msedge 159.0.4402.72",
+  "playwright_core": "1.66.1",
+  "headless": true,
+  "authenticator": "Chromium CDP virtual authenticator: ctap2.1, internal, resident key, UV=true (simulated)",
+  "registration": {
+    "credential_id_b64url": "RWvEK7VQbDDKId76yWU2yNBmWRDROhBMaf0IZCKznVk",
+    "keycloak_user_id": "300636b6-5f85-4fa7-b05b-a6450e2744a5"
+  },
+  "login_clicked_utc": "2026-12-21T17:19:55.586Z",
+  "login_evidence": {
+    "x_lab_session_ref": "d29f4c9da70266d628a995acef64c0be21d2b5b421b85744973cd7fb1c4dbd95",
+    "x_lab_subject_ref": "78b8d3ad9e98915634ec922ccdec82f3d7d703fffa32746617ab7b182b450d6f",
+    "x_lab_binding_created": "2026-12-21T17:19:55.806088+00:00",
+    "credential_id_b64url": "RWvEK7VQbDDKId76yWU2yNBmWRDROhBMaf0IZCKznVk"
+  },
+  "finished_utc": "2026-12-21T17:20:03.816Z",
+  "blocked_non_lab_hosts": [],
+  "note": "Private key chỉ tồn tại trong bộ nhớ virtual authenticator và bị hủy khi removeVirtualAuthenticator; không ghi ra đĩa.",
+  "steps": [
+    {
+      "id": "V00 Lần đầu, user chưa có passkey: Keycloak hỏi mật khẩu (xác minh ban đầu)",
+      "at_utc": "2026-12-21T17:19:49.483Z",
+      "expected": "có ô mật khẩu, không có nút đăng nhập passkey",
+      "observed": {
+        "url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/authenticate",
+        "password_input": true
+      },
+      "result": "PASS"
+    },
+    {
+      "id": "V01 Keycloak yêu cầu đăng ký passkey cho tài khoản chưa có credential",
+      "at_utc": "2026-12-21T17:19:51.176Z",
+      "expected": "trang required action webauthn-register-passwordless có nút đăng ký",
+      "observed": {
+        "url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/required-action",
+        "button": "#registerWebAuthn"
+      },
+      "result": "PASS"
+    },
+    {
+      "id": "V02 Keycloak tạo passkey trên virtual authenticator",
+      "at_utc": "2026-12-21T17:19:52.123Z",
+      "expected": "1 credential resident, rpId auth.readiness.test, có user handle",
+      "observed": {
+        "credentials": [
+          {
+            "credential_id_b64url": "RWvEK7VQbDDKId76yWU2yNBmWRDROhBMaf0IZCKznVk",
+            "rp_id": "auth.readiness.test",
+            "is_resident": true,
+            "sign_count": 1,
+            "user_handle": "300636b6-5f85-4fa7-b05b-a6450e2744a5"
+          }
+        ],
+        "callback_http": 403
+      },
+      "result": "PASS"
+    },
+    {
+      "id": "V03a App từ chối danh tính chưa liên kết",
+      "at_utc": "2026-12-21T17:19:52.123Z",
+      "expected": "callback 403, không có /private/ 200",
+      "observed": {
+        "callback_http": 403,
+        "private_http": null
+      },
+      "result": "PASS"
+    },
+    {
+      "id": "V03b Liên kết user Django không mật khẩu với Keycloak user ID",
+      "at_utc": "2026-12-21T17:19:52.962Z",
+      "expected": "Linked ... usable_password= False",
+      "observed": "Linked: lab-user-02 created https://auth.readiness.test:9443/realms/webauthn-lab 300636b6-5f85-4fa7-b05b-a6450e2744a5 usable_password= False",
+      "result": "PASS"
+    },
+    {
+      "id": "V03c Kết thúc phiên SSO Keycloak trước khi thử đăng nhập passkey",
+      "at_utc": "2026-12-21T17:19:53.764Z",
+      "expected": "về /auth/logged-out/",
+      "observed": {
+        "final_url": "https://app.readiness.test:9443/auth/logged-out/",
+        "confirm_clicked": true
+      },
+      "result": "PASS"
+    },
+    {
+      "id": "V04 Sau đăng xuất, Keycloak đòi passkey (không tái dùng SSO, không có ô mật khẩu)",
+      "at_utc": "2026-12-21T17:19:55.586Z",
+      "expected": "trang WebAuthn Passwordless có nút Sign in with Passkey, không có input password",
+      "observed": {
+        "url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/authenticate",
+        "button": "#authenticateWebAuthnButton"
+      },
+      "result": "PASS"
+    },
+    {
+      "id": "V05 Đăng nhập bằng đúng credential vừa đăng ký vào /private/",
+      "at_utc": "2026-12-21T17:19:56.511Z",
+      "expected": "HTTP 200, chào đúng user, cùng credential ID, sign_count tăng, có X-Lab-Session-Ref",
+      "observed": {
+        "callback_http": 302,
+        "private_http": 200,
+        "sign_count": [
+          1,
+          2
+        ],
+        "x_lab_session_ref": "d29f4c9da70266d628a995acef64c0be21d2b5b421b85744973cd7fb1c4dbd95",
+        "x_lab_subject_ref": "78b8d3ad9e98915634ec922ccdec82f3d7d703fffa32746617ab7b182b450d6f",
+        "x_lab_binding_created": "2026-12-21T17:19:55.806088+00:00",
+        "credential_id_b64url": "RWvEK7VQbDDKId76yWU2yNBmWRDROhBMaf0IZCKznVk"
+      },
+      "result": "PASS"
+    },
+    {
+      "id": "V06 Đăng xuất qua app: về /auth/logged-out/, /private/ bị từ chối",
+      "at_utc": "2026-12-21T17:19:56.874Z",
+      "expected": "logged-out + /private/ 403",
+      "observed": {
+        "final_url": "https://auth.readiness.test:9443/realms/webauthn-lab/protocol/openid-connect/logout?post_logout_redirect_uri=https%3A%2F%2Fapp.readiness.test%3A9443%2Fauth%2Flogged-out%2F&state=pjQkpHY522A0NWJoJC6u&client_id=app-lab",
+        "keycloak_confirm_clicked": false,
+        "private_http": 403
+      },
+      "result": "FAIL"
+    },
+    {
+      "id": "V07 Authenticator không xác minh được người dùng (UV=false) → đăng nhập thất bại, không vào app, không lùi về mật khẩu",
+      "at_utc": "2026-12-21T17:20:03.813Z",
+      "expected": "Keycloak hiện lỗi passkey, không có ô mật khẩu dự phòng, không có /private/ 200, sau đó /private/ 403",
+      "observed": {
+        "url": "https://app.readiness.test:9443/private/",
+        "page_text": "webauthn-lab Passkey login Username or email Restart login Sign in with Passkey import { authenticateByWebAuthn } from \"/resources/huoto/login/keycloak.v2/js/we",
+        "password_fallback": false,
+        "private_http": 403
+      },
+      "result": "FAIL"
+    }
+  ]
+}

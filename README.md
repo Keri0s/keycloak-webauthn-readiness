@@ -2,6 +2,16 @@
 
 Đồ án xây dựng bộ đánh giá mức sẵn sàng an ninh và lab kiểm chứng xác thực, quản lý phiên với Keycloak, Django và PostgreSQL. Tác giả: Trần Trung Hiếu.
 
+## Phiếu chấm lab ngày 22/12/2026: `28 / 37`
+
+Phiếu [phieu_cham_lab_2026-12-22.csv](evidence/lab-scorecard/phieu_cham_lab_2026-12-22.csv) nâng `XT-02` từ 2 lên 3 sau khi bắt buộc WebAuthn cho quản trị viên Keycloak, tắt password grant của `admin-cli` và chuyển công cụ sang service account chỉ đọc; 14 tiêu chí khác giữ điểm ngày 26/11. Xem [báo cáo chấm 22/12](docs/validation/scorecard-recheck-2026-12-22/report.md). Phiếu `27/37` ngày 26/11 là mốc lịch sử.
+
+## Kiểm thử lab live ngày 21/12/2026
+
+Chạy lại trên lab Docker: smoke test HTTP qua Caddy/Keycloak đạt `22/22` sau khi sửa hai điểm (bỏ route `/admin/` của Django; chạy Django chỉ trên `127.0.0.1:18000`), 9 ca phiên đã ghi PASS vẫn PASS trên mã hiện tại (A10 cần sửa harness), phiếu lab chạy lại ra đúng `27/37`, rà FR-08 không thấy marker khóa riêng. Phải restart Caddy để gia hạn chứng chỉ sau thời gian tắt lab. Xem [báo cáo 21/12](docs/validation/live-smoke-2026-12-21/report.md).
+
+Cùng lượt này phát hiện flow 2 bước `browser-passkey-uv` chặn tài khoản mới ("credential setup required"), nên quy trình dựng sạch cũ không đăng ký được passkey đầu tiên. Ngày 22/12/2026 `app-lab` chuyển sang flow `browser-passkey-bootstrap` (lần đầu mật khẩu rồi đăng ký passkey, sau đó chỉ passkey). Kiểm bằng virtual authenticator của Edge 159: đăng ký, đăng nhập bằng đúng passkey, không lùi về mật khẩu, ca không có passkey phù hợp bị từ chối; chi tiết và giới hạn tại [báo cáo 22/12](docs/validation/virtual-authenticator-2026-12-22/report.md). Bước 7 bên dưới đã cập nhật theo flow mới.
+
 ## Cập nhật đối chiếu ngày 26/11/2026
 
 Đã hoàn tất chấm điểm **phiếu đánh giá lab thực tế** tại [phieu_cham_lab_2026-11-26.csv](evidence/lab-scorecard/phieu_cham_lab_2026-11-26.csv)
@@ -177,6 +187,12 @@ Keycloak 26 sử dụng cơ chế bootstrap admin cho database mới khởi tạ
    ```
 
 4. Mở `https://auth.readiness.test:9443/admin/master/console/`, đăng nhập bằng tài khoản bootstrap vừa tạo, tạo tài khoản quản trị cố định (ví dụ `lab-owner`, gán role `admin` của realm `master`), đăng xuất rồi đăng nhập lại bằng `lab-owner` và xóa tài khoản bootstrap tạm.
+5. Bắt buộc WebAuthn cho quản trị viên (XT-02). Trong realm **master**, giữ một cửa sổ Admin Console đang đăng nhập trong lúc đổi để tránh tự khóa mình:
+   - **Authentication → Required actions:** `Webauthn Register` bật `Enabled`.
+   - **Authentication → flow `browser` → sub-flow `Browser - Conditional 2FA`:** đổi `WebAuthn Authenticator` từ `Disabled` sang `Alternative`.
+   - **Users → `lab-owner` → Required user actions:** thêm `Webauthn Register` → Save. Mở cửa sổ ẩn danh, đăng nhập Admin Console bằng mật khẩu rồi đăng ký khóa (Windows Hello). Từ lần sau Admin Console đòi mật khẩu + WebAuthn.
+   - **Clients → `admin-cli` → Capability config:** tắt `Direct access grants` → Save. Nếu không tắt, ai có mật khẩu admin vẫn lấy được token qua password grant mà không cần WebAuthn. Sau bước này `kcadm.sh` không đăng nhập bằng mật khẩu được nữa; công cụ của repo dùng service account ở Bước 7 mục 8.
+   - Nếu lỡ khóa tài khoản quản trị: dừng `keycloak` rồi chạy `docker compose -f infra/compose.yaml run --rm keycloak bootstrap-admin user` để tạo admin tạm, đăng nhập và sửa lại.
 
 ### Bước 6 — Tạo role PostgreSQL `lab_app` trên `app-db`
 `infra/compose.yaml` chỉ khởi tạo role quản trị `lab_db_admin`, trong khi `apps/lab/config/settings.py` kết nối DB `readiness_lab` bằng role riêng `lab_app`. Trên PostgreSQL 17, quyền `CREATE` trên schema `public` bị thu hồi mặc định với `PUBLIC`, nên cần cấp tường minh để `manage.py migrate` chạy được.
@@ -209,10 +225,23 @@ Trong Keycloak Admin Console (`https://auth.readiness.test:9443/admin/master/con
    - `Authenticator Attachment`: `Platform` *(chọn `Not specified` nếu dùng khóa bảo mật rời)*
    - `User Verification Requirement`: `Required`
    - `Timeout`: `60`
-4. **Authentication → Required actions:** bật `Webauthn Register Passwordless` (`webauthn-register-passwordless`, `Enabled = ON`, `Default Action = OFF`).
-5. **Authentication → Flows:** tạo top-level `Basic flow` mới tên **`browser-passkey-uv`** với 2 bước ở cấp gốc (level 0):
-   - `Username Form` (`auth-username-form`) — **Required**
-   - `WebAuthn Passwordless Authenticator` (`webauthn-authenticator-passwordless`) — **Required**
+4. **Authentication → Required actions:** bật `Webauthn Register Passwordless` (`webauthn-register-passwordless`, `Enabled = ON`, `Set as default action = ON` để user mới tạo tự có yêu cầu đăng ký passkey).
+5. **Authentication → Flows:** tạo top-level `Basic flow` mới tên **`browser-passkey-bootstrap`** (lần đầu xác minh bằng mật khẩu rồi đăng ký passkey; từ lần sau chỉ passkey):
+
+   ```text
+   Username Form                                Required
+   passkey-login (sub-flow, Generic)            Conditional
+      Condition - user configured               Required
+      WebAuthn Passwordless Authenticator       Required
+   first-login-password (sub-flow, Generic)     Conditional
+      Condition - sub-flow executed             Required   (bánh răng: Flow name = passkey-login, Check result = not-executed)
+      Password Form                             Required
+   ```
+
+   - User đã có passkey: chỉ chạy `passkey-login`; passkey lỗi không lùi về mật khẩu.
+   - User chưa có passkey: hỏi mật khẩu, sau đó required action bắt đăng ký passkey. Keycloak 26.8.2 **không** tự bắt đăng ký nếu user không có required action (đã thử ngày 22/12/2026); khi xóa passkey để khôi phục, admin phải gán lại `Webauthn Register Passwordless`.
+   - Flow 2 bước cũ `browser-passkey-uv` (Username Form → WebAuthn Passwordless, không có nhánh mật khẩu) chặn user mới với lỗi "credential setup required", nên không dùng được để dựng lab từ đầu.
+
    *(Không đặt làm Browser Flow mặc định toàn realm để tránh khóa Admin/Account Console nếu cần thao tác quản trị; gắn qua override cho riêng `app-lab`.)*
 6. **Clients → Create client (`app-lab`, OpenID Connect):**
    - `Client authentication`: `ON` (confidential client); bật `Standard flow`; tắt `Direct access grants`, `Implicit flow`, `Service accounts roles`.
@@ -221,9 +250,14 @@ Trong Keycloak Admin Console (`https://auth.readiness.test:9443/admin/master/con
    - `Web origins`: để trống
    - `Logout settings → Backchannel logout URL`: `https://app.readiness.test:9443/auth/backchannel-logout/` và bật `Backchannel logout session required = ON`
    - `Advanced → PKCE Code Challenge Method`: `S256`
-   - `Advanced → Authentication flow overrides → Browser Flow`: chọn `browser-passkey-uv`
+   - `Advanced → Authentication flow overrides → Browser Flow`: chọn `browser-passkey-bootstrap`
    - Vào tab **Credentials** sao chép `Client Secret` cho Bước 8.
-7. **Users → Add user:** tạo tài khoản thử tổng hợp `lab-user-01` (`Enabled = ON`, không dùng thông tin tài khoản Trường — DR-04), ghi lại **User ID (UUID)** để liên kết ở Bước 8.
+7. **Users → Add user:** tạo tài khoản thử tổng hợp `lab-user-01` (`Enabled = ON`, không dùng thông tin tài khoản Trường — DR-04). Điền email tổng hợp (ví dụ `lab-user-01@readiness.test`, bật `Email verified`), First name, Last name để Keycloak không chèn bước cập nhật hồ sơ. Kiểm tra `Required user actions` có `Webauthn Register Passwordless`. Vào tab **Credentials → Set password** đặt mật khẩu tổng hợp cho lần đăng nhập đầu (`Temporary = OFF`). Ghi lại **User ID (UUID)** để liên kết ở Bước 8.
+8. **Service account chỉ đọc cho công cụ** (`apps.ledger` và `inspect_keycloak.py`, thay cho tài khoản quản trị realm `master`):
+   - **Clients → Create client:** OpenID Connect, Client ID `lab-evidence-reader`. Bật `Client authentication`; trong Authentication flow chỉ chọn `Service accounts roles` (bỏ `Standard flow`, `Direct access grants`). Không cần URL nào → Save.
+   - Tab **Service accounts roles → Assign role → Filter by clients**, tìm `realm-management`, chọn `view-events`, `view-users`, `view-realm`, `view-clients` (danh sách có phân trang; gõ `view` để thấy cả bốn) → Assign. Không gán `manage-*` hay `realm-admin`.
+   - Tab **Client scopes → Add client scope:** chọn `kc-admin-api` → **Add → Default**. Từ Keycloak 26.8, Admin REST API chỉ nhận token có scope `kc-admin-api` và audience là URL Admin API của realm; thiếu scope này thì mọi lệnh gọi trả `HTTP 401` dù role đúng (Keycloak Upgrading Guide, mục "Admin REST API now enforces an audience check").
+   - Tab **Credentials:** sao chép `Client secret` khi chạy công cụ (dán vào ô nhập ẩn, không lưu vào tệp).
 
 ### Bước 8 — Cài đặt, migrate, liên kết danh tính và chạy Django (`apps/lab`)
 1. Tạo virtualenv, cài dependencies đúng phiên bản và tạo `.env`:
@@ -282,10 +316,10 @@ print("Linked:", user.username, identity.issuer, identity.subject)
 $linkScript | .\.venv\Scripts\python.exe manage.py shell
 ```
 
-5. Khởi chạy Django dev server trên cổng `18000` (dùng `--noreload` để log/diagnostic dễ theo dõi):
+5. Khởi chạy Django dev server trên cổng `18000` (dùng `--noreload` để log/diagnostic dễ theo dõi). Chỉ nghe `127.0.0.1` để máy khác trong mạng LAN không gọi thẳng HTTP vào Django mà bỏ qua Caddy/TLS; Caddy trong container vẫn tới được qua `host.docker.internal` (đã kiểm ngày 21/12/2026):
 
    ```powershell
-   .\.venv\Scripts\python.exe manage.py runserver 0.0.0.0:18000 --noreload
+   .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:18000 --noreload
    ```
 
 ### Bước 9 — Kiểm tra nhanh sau khi dựng (Smoke check)
@@ -300,7 +334,7 @@ Mở terminal mới tại thư mục gốc repository:
 python -m pytest tests -q
 .\apps\lab\.venv\Scripts\python.exe -m unittest discover -s apps/ledger/tests -t . -v
 .\apps\lab\.venv\Scripts\python.exe -m unittest discover -s infra/passwordless -p "test_*.py" -v
-.\apps\lab\.venv\Scripts\python.exe apps\lab\manage.py test authn.test_oidc_recovery authn.test_login_evidence -v 2
+.\apps\lab\.venv\Scripts\python.exe apps\lab\manage.py test authn.test_oidc_recovery authn.test_login_evidence authn.test_no_local_password -v 2
 ```
 
 Sau khi kiểm tra nhanh đạt, chuyển xuống mục **Demo nghiệm thu SRS (NFR-03)** bên dưới để đăng ký passkey, đăng nhập `/private/` và mở dòng bằng chứng trong `apps/ledger`.
@@ -316,21 +350,24 @@ Mục này mô tả luồng demo tại local để kiểm chứng **đăng ký p
 - Ứng dụng Django tại `apps/lab` đang chạy (chạy từ thư mục gốc repository hoặc vào `apps/lab` rồi gọi `manage.py`):
 
   ```powershell
-  .\apps\lab\.venv\Scripts\python.exe apps\lab\manage.py runserver 0.0.0.0:18000 --noreload
+  .\apps\lab\.venv\Scripts\python.exe apps\lab\manage.py runserver 127.0.0.1:18000 --noreload
   ```
+
+- Nếu lab đã tắt nhiều ngày, trình duyệt hoặc CLI có thể báo chứng chỉ hết hạn: chứng chỉ lá của Caddy CA nội bộ chỉ có hạn 12 giờ và intermediate khoảng 7 ngày. Ngày 21/12/2026, sau 2 tuần tắt, Caddy gia hạn được `auth.readiness.test` nhưng lặp lỗi với `app.readiness.test` cho tới khi restart. Sau khi bật lab, chạy `docker compose -f infra/compose.yaml restart caddy` rồi kiểm tra lại bằng `inspect_keycloak.py --check-connectivity`. Root CA không đổi nên không cần cài lại vào Windows.
 
 - CA nội bộ của Caddy đã được tin cậy trên Windows/trình duyệt; file hosts trỏ `auth.readiness.test` và `app.readiness.test` về `127.0.0.1`; trình duyệt Edge/Chrome và Windows Hello PIN sẵn sàng.
 
 ### Ba bước demo chính
-1. **Đăng ký passkey (FR-04 / IF-02 — có bước gán thủ công):**
-   - Trong Keycloak Admin Console (`https://auth.readiness.test:9443`, realm `webauthn-lab`), gán required action `Webauthn Register Passwordless` (`webauthn-register-passwordless`) cho tài khoản thử `lab-user-01` (hoặc cấp quyền đăng ký theo quy trình admin lab).
-   - Mở trình duyệt mới tới `https://app.readiness.test:9443/auth/login/`, nhập username `lab-user-01` và hoàn tất tạo passkey qua hộp thoại Windows Security / nhập PIN (thao tác thủ công của người dùng).
+1. **Đăng ký passkey (FR-04 / IF-02):**
+   - Tài khoản thử phải đang có required action `Webauthn Register Passwordless` (user mới có sẵn nhờ Default action; nếu đăng ký lại sau khi xóa passkey thì admin gán lại trong Admin Console).
+   - Mở trình duyệt mới tới `https://app.readiness.test:9443/auth/login/`, nhập username, nhập mật khẩu lần đầu, rồi hoàn tất tạo passkey qua hộp thoại Windows Security / nhập PIN (thao tác thủ công của người dùng).
+   - Có thể kiểm tự động bằng virtual authenticator của Edge: [docs/validation/virtual-authenticator-2026-12-22](docs/validation/virtual-authenticator-2026-12-22/report.md) (bằng chứng giả lập, không thay Windows Hello).
 2. **Đăng nhập bằng passkey vừa tạo (FR-05 / IF-03):**
    - Nếu đang có phiên trước đó, bấm **Đăng xuất** tại `https://app.readiness.test:9443/private/`.
    - Mở mới `https://app.readiness.test:9443/auth/login/`, nhập `lab-user-01`, chọn **Sign in with Passkey**, xác nhận Windows Hello PIN và vào `https://app.readiness.test:9443/private/` (HTTP 200, hiển thị `Xin chào, lab-user-01`).
    - Có thể mở DevTools → Response Headers của `/private/` để xem `X-Lab-Session-Ref` và `X-Lab-Subject-Ref` dùng đối chiếu với Keycloak.
 3. **Kéo và mở một dòng bằng chứng (FR-06 / IF-04 / NFR-04):**
-   - Tại thư mục gốc, kéo sự kiện từ Keycloak Admin Events về sổ CSV (nhập tài khoản quản trị realm `master` trực tiếp trong terminal, không lưu mật khẩu):
+   - Tại thư mục gốc, kéo sự kiện từ Keycloak về sổ CSV (dán Client secret của service account chỉ đọc `lab-evidence-reader` khi được hỏi; nhập ẩn, không lưu):
 
      ```powershell
      .\apps\lab\.venv\Scripts\python.exe -m apps.ledger.cli pull --since 2026-11-16
@@ -345,6 +382,6 @@ Mục này mô tả luồng demo tại local để kiểm chứng **đăng ký p
 
    - **Phương án xem nguồn dự phòng:** mở Keycloak Admin Console → realm `webauthn-lab` → **Events** → tab **User events** để đối chiếu trực tiếp sự kiện `UPDATE_CREDENTIAL`, `LOGIN`, `LOGIN_ERROR`.
 
-*(Lưu ý thao tác thủ công: gán required action trong Admin Console, xác nhận PIN trên hộp thoại Windows Security và nhập tài khoản quản trị trong terminal khi chạy `pull` hiện vẫn thực hiện thủ công. Hướng dẫn chi tiết thu dữ liệu kiểm thử xem tại [docs/validation/ledger-2026-11-23/runbook.md](docs/validation/ledger-2026-11-23/runbook.md).)*
+*(Lưu ý thao tác thủ công: gán required action trong Admin Console, xác nhận PIN trên hộp thoại Windows Security và dán Client secret của service account trong terminal khi chạy `pull` hiện vẫn thực hiện thủ công. Hướng dẫn chi tiết thu dữ liệu kiểm thử xem tại [docs/validation/ledger-2026-11-23/runbook.md](docs/validation/ledger-2026-11-23/runbook.md).)*
 
 Bản public không chứa `.env`, khóa riêng, CA runtime, dữ liệu PostgreSQL, cookie, token hoặc tài khoản thật. Chỉ dùng lab local với dữ liệu tổng hợp. SRS là tài liệu định hướng học thuật; phạm vi nghiệm thu cuối cùng còn cần được xác nhận. Các tài liệu bàn giao và trao đổi nội bộ không nằm trong bản public.

@@ -24,6 +24,24 @@ Không lưu và không hiển thị (ngay cả khi người chạy là quản tr
 - Nếu sự kiện không có `public_key_credential_id`, `credential_id` để trống; **không** gán credential từ lần thành công khác.
 - Chuỗi mô tả lỗi tự do trong `details` không được lưu nguyên văn; `error_code` và `webauthn_error` chỉ giữ mã ký tự an toàn (`^[A-Za-z0-9_.-]{1,80}$`), ngược lại ghi `other`.
 
+## Phân loại bằng chứng (`evidence_class`, từ 22/12/2026)
+
+Cột `outcome` chỉ phản ánh loại sự kiện Keycloak (`LOGIN` → success, `LOGIN_ERROR` → failure). Đợt kiểm thử 21–22/12 cho thấy cách đếm này lẫn các lần không phải passkey vào FR-06/FR-07. `mapping.classify_row` suy ra phân loại từ các cột đã lưu; không ghi thêm cột vào CSV, nên áp dụng được cho dòng lịch sử mà sự kiện gốc đã hết hạn trên Keycloak.
+
+| `evidence_class` | Điều kiện | Dùng cho |
+| --- | --- | --- |
+| `passkey_registration_success` | `UPDATE_CREDENTIAL`, `credential_type=webauthn-passwordless`, có credential ID | FR-06 (đăng ký) |
+| `passkey_login_success` | `LOGIN`, `credential_type=webauthn-passwordless`, có credential ID, `uv_checked=true` | FR-06 (đăng nhập) |
+| `passkey_login_failure` | `LOGIN_ERROR` có `webauthn_error` | FR-07 |
+| `webauthn_2fa_login_success` | `LOGIN` với `credential_type=webauthn` (flow mật khẩu + WebAuthn 2FA cũ, 16–19/11) | Không tính FR-06 |
+| `other_login_success` | `LOGIN` thiếu credential ID hoặc UV không phải `true` (ví dụ `LOGIN` khép lại lượt mật khẩu + đăng ký, dùng lại SSO) | Không tính FR-06 |
+| `other_failure` | `LOGIN_ERROR` không có lỗi WebAuthn (lỗi giao thức OIDC, user chưa có passkey, mật khẩu sai) | Không tính FR-07 |
+| `registration_failure`, `other_registration_success` | Đăng ký lỗi, hoặc cập nhật credential không phải passkey | Không tính FR-06 |
+
+`passkey_login_failure` không phân biệt được người dùng bấm Cancel, hết thời gian hay lỗi nền tảng Windows (cùng `NotAllowedError`); xem [retry-bug-2026-12-22](../../docs/validation/retry-bug-2026-12-22/report.md).
+
+Kết quả `summary` trên sổ 105 dòng ngày 22/12/2026: 5 đăng ký passkey, 39 đăng nhập passkey UV=true, 18 lỗi WebAuthn; 7 đăng nhập 2FA cũ, 6 `LOGIN` không phải assertion passkey và 30 lỗi không phải WebAuthn không được tính vào FR-06/FR-07.
+
 ## Giới hạn đã biết
 
 - Chỉ lấy `LOGIN`, `LOGIN_ERROR`, `UPDATE_CREDENTIAL`, `UPDATE_CREDENTIAL_ERROR` của `app-lab`.
@@ -36,7 +54,7 @@ Không lưu và không hiển thị (ngay cả khi người chạy là quản tr
 Từ thư mục gốc `D:\Projects\Do-an-thuctap-totnghiep`:
 
 ```powershell
-# Kéo sự kiện từ Keycloak (nhập tài khoản admin realm master trực tiếp trong terminal)
+# Kéo sự kiện từ Keycloak (dán Client secret của service account chỉ đọc lab-evidence-reader; nhập ẩn, không lưu)
 .\apps\lab\.venv\Scripts\python.exe -m apps.ledger.cli pull --since 2026-11-16
 
 # Xem toàn bộ bảng bằng chứng
@@ -45,6 +63,10 @@ Từ thư mục gốc `D:\Projects\Do-an-thuctap-totnghiep`:
 # Lọc hoặc mở đúng một dòng bằng chứng (NFR-03)
 .\apps\lab\.venv\Scripts\python.exe -m apps.ledger.cli show --operation authentication --outcome failure
 .\apps\lab\.venv\Scripts\python.exe -m apps.ledger.cli show --id <evidence_id>
+
+# Chỉ các dòng đạt FR-06 (đăng nhập passkey UV=true), và đếm theo phân loại
+.\apps\lab\.venv\Scripts\python.exe -m apps.ledger.cli show --class passkey_login_success
+.\apps\lab\.venv\Scripts\python.exe -m apps.ledger.cli summary
 ```
 
 ## Kiểm thử offline

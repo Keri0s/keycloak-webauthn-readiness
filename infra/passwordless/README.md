@@ -17,11 +17,11 @@ Từ PowerShell tại thư mục gốc project:
 .\apps\lab\.venv\Scripts\python.exe .\infra\passwordless\inspect_keycloak.py
 ```
 
-Nhập username quản trị của realm `master`, mật khẩu và OTP nếu có ngay trong
-terminal. Hai trường sau nhập ẩn. Không gửi chúng vào chat hoặc ghi vào lệnh.
-Nếu tài khoản không đăng nhập được bằng `admin-cli` (ví dụ chỉ dùng WebAuthn),
-không tắt MFA/đổi policy để chạy công cụ. Dùng Admin Console và ghi lại các mục
-trong bảng dưới. Không bật grant hoặc tạo thêm tài khoản quản trị chỉ vì công cụ.
+Từ 22/12/2026 công cụ xác thực bằng service account chỉ đọc `lab-evidence-reader`
+của realm `webauthn-lab` (`client_credentials`), không dùng tài khoản quản trị realm
+`master`. Dán Client secret khi được hỏi (nhập ẩn, không lưu); không ghi secret vào
+lệnh hoặc tệp. Cách tạo client và các role cần gán: README gốc, Bước 7 mục 8.
+Không tắt WebAuthn của tài khoản quản trị hay bật lại direct grant chỉ để chạy công cụ.
 
 Kết quả: `docs/validation/passwordless-preflight/<UTC>/inspection.json`.
 Chỉ các trường được liệt kê rõ trong mã nguồn được xuất. File không phải bản

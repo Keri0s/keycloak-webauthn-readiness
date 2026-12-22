@@ -1,0 +1,40 @@
+{
+  "started_utc": "2026-12-21T17:24:51.776Z",
+  "user": "lab-user-02",
+  "browser": "msedge 159.0.4402.72",
+  "playwright_core": "1.66.1",
+  "headless": true,
+  "authenticator": "Chromium CDP virtual authenticator: ctap2.1, internal, resident key, UV=true (simulated)",
+  "finished_utc": "2026-12-21T17:24:55.433Z",
+  "blocked_non_lab_hosts": [],
+  "note": "Private key chỉ tồn tại trong bộ nhớ virtual authenticator và bị hủy khi removeVirtualAuthenticator; không ghi ra đĩa.",
+  "steps": [
+    {
+      "id": "V00 Lần đầu, user chưa có passkey: Keycloak hỏi mật khẩu (xác minh ban đầu)",
+      "at_utc": "2026-12-21T17:24:53.758Z",
+      "expected": "có ô mật khẩu, không có nút đăng nhập passkey",
+      "observed": {
+        "url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/authenticate",
+        "password_input": true
+      },
+      "result": "PASS"
+    },
+    {
+      "id": "V01 Keycloak yêu cầu đăng ký passkey cho tài khoản chưa có credential",
+      "at_utc": "2026-12-21T17:24:55.356Z",
+      "expected": "trang required action webauthn-register-passwordless có nút đăng ký",
+      "observed": {
+        "url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/authenticate",
+        "button": null
+      },
+      "result": "FAIL"
+    },
+    {
+      "id": "V99 Lỗi kịch bản",
+      "at_utc": "2026-12-21T17:24:55.356Z",
+      "expected": "không có ngoại lệ",
+      "observed": "Không ở trang đăng ký passkey (user chưa tạo hoặc chưa gán required action?)",
+      "result": "FAIL"
+    }
+  ]
+}

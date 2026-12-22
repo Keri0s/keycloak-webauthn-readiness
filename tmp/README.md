@@ -20,4 +20,6 @@ Cần lab PostgreSQL đã migrate, .env local và dependencies apps/lab. Từ g�
 .\apps\lab\.venv\Scripts\python.exe apps/lab/manage.py shell -c "exec(compile(open('tmp/check_a10.py', encoding='utf-8-sig').read(), 'tmp/check_a10.py', 'exec'))"
 ```
 
+`check_a10.py`, `audit_a16_reliability.py` và `audit_remaining_reliability.py` ghi kết quả vào thư mục hồ sơ ngày 18/11 trong `docs/validation/`; chạy lại sẽ ghi đè hồ sơ lịch sử. Với A10, đặt `$env:A10_OUT_DIR='docs/validation/<thư-mục-mới>'` trước khi chạy; với hai script audit, sao chép kết quả mới ra thư mục khác rồi khôi phục bản lịch sử bằng `git checkout`. Lần chạy lại ngày 21/12/2026: [live-smoke-2026-12-21](../docs/validation/live-smoke-2026-12-21/report.md).
+
 Script dùng dữ liệu tổng hợp riêng và cleanup; chỉ chạy trong lab của bạn. Mutation chỉ trong process kiểm thử, không sửa file ứng dụng. Không coi lỗi setup là mutant bị phát hiện. Đọc giới hạn của từng báo cáo trong docs/validation/ trước khi diễn giải kết quả.

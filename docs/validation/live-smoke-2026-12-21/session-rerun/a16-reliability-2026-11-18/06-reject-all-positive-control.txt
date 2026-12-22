@@ -1,0 +1,31 @@
+Python=3.12.10 Django=5.2.19
+Database=postgresql
+Source bundle SHA256=5f193b95eedea11c0dfd10fc76f5bc0e576231ef2df4a054c0e541f731a70bcc
+A16 started_at=2026-12-21T11:12:30.612075+00:00
+Scope: signed logout token, SID/sub ownership, database, /private/
+D01 backend user matches; private expected=200 observed=200
+D02 backend user matches; private expected=200 observed=200
+D03 backend user matches; private expected=200 observed=200
+D04 backend user matches; private expected=200 observed=200
+D05 backend user matches; private expected=200 observed=200
+Logout token passed JWT validation and reached real service: OK
+Wrong subject logout expected=400 observed=400
+Groups, bindings, markers and backend sessions preserved: OK
+No logout receipt retained after rejection: OK
+G01 still belongs to U1: OK
+D01 backend user matches; private expected=200 observed=200
+D02 backend user matches; private expected=200 observed=200
+D03 backend user matches; private expected=200 observed=200
+D04 backend user matches; private expected=200 observed=200
+D05 backend user matches; private expected=200 observed=200
+A16: probe data cleaned
+
+{
+  "label": "06-reject-all-positive-control",
+  "test_variant": "with_positive_control",
+  "observed": "FAIL",
+  "exception": "AssertionError",
+  "failure_line": "assert positive_response.status_code == 200, \"positive_owner_http\"",
+  "cleanup_verified": true,
+  "matches_experiment_expectation": true
+}

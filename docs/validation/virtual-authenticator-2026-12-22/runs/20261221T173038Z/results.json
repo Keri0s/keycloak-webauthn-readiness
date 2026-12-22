@@ -1,0 +1,37 @@
+{
+  "started_utc": "2026-12-21T17:30:38.607Z",
+  "user": "lab-user-02",
+  "browser": "msedge 159.0.4402.72",
+  "playwright_core": "1.66.1",
+  "headless": true,
+  "authenticator": "Chromium CDP virtual authenticator: ctap2.1, internal, resident key, UV=true (simulated)",
+  "mode": "fail-only: virtual authenticator rỗng, không có credential của user",
+  "finished_utc": "2026-12-21T17:30:42.148Z",
+  "blocked_non_lab_hosts": [],
+  "note": "Private key chỉ tồn tại trong bộ nhớ virtual authenticator và bị hủy khi removeVirtualAuthenticator; không ghi ra đĩa.",
+  "steps": [
+    {
+      "id": "F01 User đã có passkey: trang chỉ có nút passkey",
+      "at_utc": "2026-12-21T17:30:40.483Z",
+      "expected": "có #authenticateWebAuthnButton, không có ô mật khẩu",
+      "observed": {
+        "button": "#authenticateWebAuthnButton"
+      },
+      "result": "PASS"
+    },
+    {
+      "id": "F02 Không có credential phù hợp → Keycloak báo lỗi passkey, không vào app, không lùi về mật khẩu",
+      "at_utc": "2026-12-21T17:30:42.147Z",
+      "expected": "chuyển trang lỗi trên auth.readiness.test, không có ô mật khẩu, /private/ 403",
+      "observed": {
+        "navigated": true,
+        "seconds": 2,
+        "url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/authenticate",
+        "page_text": "webauthn-lab Passkey Error Username or email Restart login The Passkey operation was not allowed or timed out. You may have cancelled the request, taken too long to respond, or the operation may not b",
+        "password_fallback": false,
+        "private_http": 403
+      },
+      "result": "PASS"
+    }
+  ]
+}

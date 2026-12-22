@@ -1,0 +1,18 @@
+Python=3.12.10 Django=5.2.19
+Database=postgresql
+Source bundle SHA256=a1e196f2e6a27515b6bb397ef81c27801cdd316367fe0b98e1ab9cd389f7d38c
+A14 started_at=2026-12-21T11:12:35.798872+00:00
+Scope: callback, real JWT validation, database, /private/
+D-MISSING callback expected=400 observed=400; new groups=0; new bindings=0; backend=ANONYMOUS; private=403
+D-EMPTY callback expected=400 observed=400; new groups=0; new bindings=0; backend=ANONYMOUS; private=403
+A14: probe data cleaned
+
+{
+  "case": "A14",
+  "variant": "mutant",
+  "observed": "FAIL",
+  "exception": "AssertionError",
+  "failure_line": "assert response.status_code == 302",
+  "cleanup_assertions_completed": true,
+  "experiment_expected": true
+}

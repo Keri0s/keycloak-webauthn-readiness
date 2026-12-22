@@ -1,0 +1,21 @@
+Python=3.12.10 Django=5.2.19
+Database=postgresql
+Source bundle SHA256=5f193b95eedea11c0dfd10fc76f5bc0e576231ef2df4a054c0e541f731a70bcc
+A16 started_at=2026-12-21T11:12:28.946953+00:00
+Scope: signed logout token, SID/sub ownership, database, /private/
+D01 backend user matches; private expected=200 observed=200
+D02 backend user matches; private expected=200 observed=200
+D03 backend user matches; private expected=200 observed=200
+D04 backend user matches; private expected=200 observed=200
+D05 backend user matches; private expected=200 observed=200
+A16: probe data cleaned
+
+{
+  "label": "02-remove-owner-guard",
+  "test_variant": "original",
+  "observed": "FAIL",
+  "exception": "AssertionError",
+  "failure_line": "assert response.status_code == 400",
+  "cleanup_verified": true,
+  "matches_experiment_expectation": true
+}
