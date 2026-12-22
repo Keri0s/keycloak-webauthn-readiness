@@ -1,0 +1,66 @@
+{
+  "user": "lab-user-03",
+  "started_utc": "2026-12-22T10:08:26.526Z",
+  "finished_utc": "2026-12-22T10:10:27.546Z",
+  "browser": "msedge 159.0.4402.72",
+  "steps": [
+    {
+      "label": "B01-wrong",
+      "at_utc": "2026-12-22T10:08:31.825Z",
+      "password_form": true,
+      "final_url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/authenticate",
+      "keycloak_error": "Invalid password.",
+      "reached_app_callback": null
+    },
+    {
+      "label": "B02-wrong",
+      "at_utc": "2026-12-22T10:08:37.747Z",
+      "password_form": true,
+      "final_url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/authenticate",
+      "keycloak_error": "Invalid password.",
+      "reached_app_callback": null
+    },
+    {
+      "label": "B03-wrong",
+      "at_utc": "2026-12-22T10:08:44.571Z",
+      "password_form": true,
+      "final_url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/authenticate",
+      "keycloak_error": "Invalid password.",
+      "reached_app_callback": null
+    },
+    {
+      "label": "B04-wrong",
+      "at_utc": "2026-12-22T10:08:50.046Z",
+      "password_form": true,
+      "final_url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/authenticate",
+      "keycloak_error": "Invalid password.",
+      "reached_app_callback": null
+    },
+    {
+      "label": "B05-wrong",
+      "at_utc": "2026-12-22T10:08:55.763Z",
+      "password_form": true,
+      "final_url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/authenticate",
+      "keycloak_error": "Invalid password.",
+      "reached_app_callback": null
+    },
+    {
+      "label": "B06-correct-while-locked",
+      "at_utc": "2026-12-22T10:09:09.511Z",
+      "password_form": false,
+      "page_text": "webauthn-lab Sign in to your account Username or email Invalid username or password. Sign In",
+      "expected": "bị từ chối (tài khoản tạm khóa), không tới callback của app",
+      "result": "FAIL"
+    },
+    {
+      "label": "B07-correct-after-wait",
+      "at_utc": "2026-12-22T10:10:27.545Z",
+      "password_form": true,
+      "final_url": "https://auth.readiness.test:9443/realms/webauthn-lab/login-actions/required-action",
+      "keycloak_error": "",
+      "reached_app_callback": null,
+      "expected": "Keycloak chấp nhận mật khẩu đúng và chuyển về callback của app (app trả 403 vì user chưa liên kết)",
+      "result": "FAIL"
+    }
+  ]
+}

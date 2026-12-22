@@ -1,0 +1,6 @@
+﻿2026-12-22 10:08:29,783 type=LOGIN_ERROR client=app-lab username= error=invalid_user_credentials
+2026-12-22 10:08:36,045 type=LOGIN_ERROR client=app-lab username= error=invalid_user_credentials
+2026-12-22 10:08:42,835 type=LOGIN_ERROR client=app-lab username= error=invalid_user_credentials
+2026-12-22 10:08:48,419 type=LOGIN_ERROR client=app-lab username= error=invalid_user_credentials
+2026-12-22 10:08:54,048 type=LOGIN_ERROR client=app-lab username= error=invalid_user_credentials
+2026-12-22 10:08:58,835 type=LOGIN_ERROR client=app-lab username=lab-user-03 error=user_temporarily_disabled

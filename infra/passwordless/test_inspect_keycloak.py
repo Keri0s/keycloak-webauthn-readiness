@@ -20,6 +20,12 @@ class InspectionTests(unittest.TestCase):
         self.assertEqual(safe["webAuthnPolicyPasswordlessUserVerificationRequirement"], "required")
         self.assertNotIn("DO_NOT_EXPORT", json.dumps(safe))
 
+    def test_realm_exports_brute_force_thresholds(self):
+        safe = sanitize_realm({"realm": "webauthn-lab", "bruteForceProtected": True,
+                               "permanentLockout": False, "failureFactor": 5, "maxFailureWaitSeconds": 900})
+        self.assertEqual((safe["bruteForceProtected"], safe["permanentLockout"], safe["failureFactor"]),
+                         (True, False, 5))
+
     def test_client_excludes_secret_and_unknown_attributes(self):
         safe = sanitize_client({
             "clientId": "app-lab", "secret": "DO_NOT_EXPORT",
@@ -105,6 +111,18 @@ class InspectionTests(unittest.TestCase):
                 self.assertNotIn("SECRET", str(caught.exception))
         finally:
             api.session.close()
+
+
+class SecretInputTests(unittest.TestCase):
+    def test_env_secret_used_without_prompt(self):
+        from inspect_keycloak import SECRET_ENV, read_service_secret
+        prompt = Mock(side_effect=AssertionError("should not prompt"))
+        self.assertEqual(read_service_secret({SECRET_ENV: "  " + "a" * 40 + "\n"}, prompt), "a" * 40)
+
+    def test_short_secret_from_failed_paste_is_rejected(self):
+        from inspect_keycloak import read_service_secret
+        with self.assertRaisesRegex(InspectionError, "too short"):
+            read_service_secret({}, Mock(return_value="\x16"))
 
 
 class ServiceAccountAuthTests(unittest.TestCase):

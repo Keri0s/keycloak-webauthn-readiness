@@ -55,6 +55,7 @@ Từ thư mục gốc `D:\Projects\Do-an-thuctap-totnghiep`:
 
 ```powershell
 # Kéo sự kiện từ Keycloak (dán Client secret của service account chỉ đọc lab-evidence-reader; nhập ẩn, không lưu)
+# Nếu dán vào ô ẩn không được: copy secret rồi chạy $env:LAB_EVIDENCE_READER_SECRET = Get-Clipboard trước lệnh
 .\apps\lab\.venv\Scripts\python.exe -m apps.ledger.cli pull --since 2026-11-16
 
 # Xem toàn bộ bảng bằng chứng

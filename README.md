@@ -2,9 +2,9 @@
 
 Đồ án xây dựng bộ đánh giá mức sẵn sàng an ninh và lab kiểm chứng xác thực, quản lý phiên với Keycloak, Django và PostgreSQL. Tác giả: Trần Trung Hiếu.
 
-## Phiếu chấm lab ngày 22/12/2026: `28 / 37`
+## Phiếu chấm lab ngày 22/12/2026: `31 / 37`
 
-Phiếu [phieu_cham_lab_2026-12-22.csv](evidence/lab-scorecard/phieu_cham_lab_2026-12-22.csv) nâng `XT-02` từ 2 lên 3 sau khi bắt buộc WebAuthn cho quản trị viên Keycloak, tắt password grant của `admin-cli` và chuyển công cụ sang service account chỉ đọc; 14 tiêu chí khác giữ điểm ngày 26/11. Xem [báo cáo chấm 22/12](docs/validation/scorecard-recheck-2026-12-22/report.md). Phiếu `27/37` ngày 26/11 là mốc lịch sử.
+Phiếu hiện hành [phieu_cham_lab_2026-12-22-v2.csv](evidence/lab-scorecard/phieu_cham_lab_2026-12-22-v2.csv): `XT-02` 2→3 (WebAuthn bắt buộc cho quản trị viên Keycloak, tắt password grant của `admin-cli`, công cụ dùng service account chỉ đọc), `XT-03` 0→2 (brute force detection khóa tạm thời sau 5 lần sai, đã thử khóa thật), `NK-03` 0→1 (W32Time đồng bộ `time.windows.com`); 13 tiêu chí khác giữ điểm ngày 26/11. Bản v1 cùng ngày (`28/37`, chỉ có XT-02) và phiếu `27/37` ngày 26/11 là mốc lịch sử. Xem [báo cáo chấm 22/12](docs/validation/scorecard-recheck-2026-12-22/report.md).
 
 ## Kiểm thử lab live ngày 21/12/2026
 

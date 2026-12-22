@@ -22,6 +22,9 @@ của realm `webauthn-lab` (`client_credentials`), không dùng tài khoản qu�
 `master`. Dán Client secret khi được hỏi (nhập ẩn, không lưu); không ghi secret vào
 lệnh hoặc tệp. Cách tạo client và các role cần gán: README gốc, Bước 7 mục 8.
 Không tắt WebAuthn của tài khoản quản trị hay bật lại direct grant chỉ để chạy công cụ.
+Nếu ô nhập ẩn không nhận thao tác dán (công cụ báo secret quá ngắn), copy secret rồi
+chạy `$env:LAB_EVIDENCE_READER_SECRET = Get-Clipboard` trước lệnh; biến chỉ tồn tại
+trong cửa sổ PowerShell đó, xóa bằng `Remove-Item Env:LAB_EVIDENCE_READER_SECRET`.
 
 Kết quả: `docs/validation/passwordless-preflight/<UTC>/inspection.json`.
 Chỉ các trường được liệt kê rõ trong mã nguồn được xuất. File không phải bản

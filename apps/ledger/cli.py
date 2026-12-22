@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from datetime import date, datetime, timedelta, timezone
 from getpass import getpass
+import os
 from pathlib import Path
 import sys
 from typing import Sequence
@@ -22,6 +23,10 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_LEDGER_PATH = ROOT / "evidence/ledger/so_bang_chung.csv"
 DEFAULT_PULL_LOG_PATH = ROOT / "evidence/ledger/pull-log.jsonl"
 VN_TZ = timezone(timedelta(hours=7))
+# Secret của service account có thể đặt tạm trong biến môi trường của phiên PowerShell
+# (không lưu ra tệp) khi ô nhập ẩn không nhận thao tác dán.
+SECRET_ENV = "LAB_EVIDENCE_READER_SECRET"
+MIN_SECRET_LENGTH = 16
 
 
 def _utc_now_ms() -> str:
@@ -70,16 +75,23 @@ def cmd_pull(args: argparse.Namespace) -> int:
         print("Thiếu CA public của lab: infra/.runtime/keycloak-trust/readiness-root.pem")
         return 1
 
-    if not sys.stdin.isatty():
+    secret = os.environ.get(SECRET_ENV, "").strip()
+    if not secret and not sys.stdin.isatty():
         print("Hãy chạy pull trực tiếp trong terminal tương tác; không pipe mật khẩu.")
         return 1
 
     print(f"Xác thực bằng service account chỉ đọc '{SERVICE_CLIENT_ID}' (realm webauthn-lab).")
-    print("Lấy Client secret tại Admin Console → webauthn-lab → Clients → "
-          f"{SERVICE_CLIENT_ID} → Credentials. Secret không được lưu.")
-    secret = getpass("Client secret (hidden; not saved): ").strip()
-    if not secret or "python.exe" in secret.lower():
+    if not secret:
+        print("Lấy Client secret tại Admin Console → webauthn-lab → Clients → "
+              f"{SERVICE_CLIENT_ID} → Credentials. Secret không được lưu.")
+        print(f"Nếu dán vào ô ẩn không được, chạy trước: $env:{SECRET_ENV} = Get-Clipboard")
+        secret = getpass("Client secret (hidden; not saved): ").strip()
+    if "python.exe" in secret.lower():
         print("Client secret không hợp lệ.")
+        return 1
+    if len(secret) < MIN_SECRET_LENGTH:
+        print(f"Client secret quá ngắn ({len(secret)} ký tự): dán chưa thành công. "
+              f"Dùng: $env:{SECRET_ENV} = Get-Clipboard")
         return 1
 
     client = LabEventsClient()

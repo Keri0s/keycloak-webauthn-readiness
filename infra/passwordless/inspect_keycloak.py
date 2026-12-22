@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from getpass import getpass
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 from urllib.parse import quote
@@ -38,6 +39,10 @@ REALM_FIELDS = (
     "actionTokenGeneratedByAdminLifespan", "actionTokenGeneratedByUserLifespan",
     "eventsEnabled", "eventsExpiration", "enabledEventTypes",
     "adminEventsEnabled", "adminEventsDetailsEnabled",
+    # Brute force detection (XT-03); chỉ là ngưỡng cấu hình, không có dữ liệu người dùng.
+    "bruteForceProtected", "bruteForceStrategy", "permanentLockout", "maxTemporaryLockouts",
+    "failureFactor", "waitIncrementSeconds", "maxFailureWaitSeconds", "maxDeltaTimeSeconds",
+    "minimumQuickLoginWaitSeconds", "quickLoginCheckMilliSeconds",
 )
 POLICY_SUFFIXES = (
     "RpEntityName", "RpId", "SignatureAlgorithms", "AttestationConveyancePreference",
@@ -63,6 +68,26 @@ EXECUTION_FIELDS = (
 
 class InspectionError(Exception):
     pass
+
+
+SECRET_ENV = "LAB_EVIDENCE_READER_SECRET"
+MIN_SECRET_LENGTH = 16
+
+
+def read_service_secret(environ=None, prompt=getpass):
+    """Lấy secret từ biến môi trường của phiên hiện tại, nếu không có thì hỏi ẩn."""
+    environ = os.environ if environ is None else environ
+    secret = (environ.get(SECRET_ENV) or "").strip()
+    if not secret:
+        print(f"Copy its secret from Admin Console > {REALM} > Clients > {SERVICE_CLIENT_ID} > Credentials.")
+        print(f"If pasting into the hidden prompt does not work, run: $env:{SECRET_ENV} = Get-Clipboard")
+        secret = prompt("Client secret (hidden; not saved): ").strip()
+    if "python.exe" in secret.lower() or "inspect_keycloak.py" in secret.lower():
+        raise InspectionError("Paste the client secret, not the PowerShell command")
+    if len(secret) < MIN_SECRET_LENGTH:
+        raise InspectionError(f"Client secret too short ({len(secret)} chars); paste did not work. "
+                              f"Use: $env:{SECRET_ENV} = Get-Clipboard")
+    return secret
 
 
 def pick(data, fields):
@@ -201,13 +226,10 @@ def main():
         print("HTTPS certificate and OIDC issuer: OK")
         if args.check_connectivity:
             return 0
-        if not sys.stdin.isatty():
+        if not os.environ.get(SECRET_ENV) and not sys.stdin.isatty():
             raise InspectionError("Run interactively in your terminal; do not pipe a password")
         print(f"Authenticating as read-only service account '{SERVICE_CLIENT_ID}' (realm {REALM}).")
-        print(f"Copy its secret from Admin Console > {REALM} > Clients > {SERVICE_CLIENT_ID} > Credentials.")
-        secret = getpass("Client secret (hidden; not saved): ").strip()
-        if "python.exe" in secret.lower() or "inspect_keycloak.py" in secret.lower():
-            raise InspectionError("Paste the client secret, not the PowerShell command")
+        secret = read_service_secret()
         try:
             api.authenticate(secret)
         finally:
