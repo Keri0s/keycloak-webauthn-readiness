@@ -1,8 +1,7 @@
 """A10 with positive control and two in-memory fault injections."""
-import hashlib,json,sys
+import hashlib,json,os,sys
 from pathlib import Path
 from uuid import uuid4
-from types import SimpleNamespace
 from unittest.mock import patch
 from contextlib import nullcontext
 import django
@@ -20,7 +19,8 @@ from authn.services import create_verified_session
 from authn import views
 assert __debug__ and connection.vendor=='postgresql' and connection.get_autocommit()
 root=Path(settings.BASE_DIR).parents[1]
-out=root/'docs/validation/a10-2026-11-18';out.mkdir(parents=True,exist_ok=True)
+# A10_OUT_DIR cho phép ghi lần chạy mới ra thư mục riêng, không ghi đè hồ sơ 18/11.
+out=root/os.environ.get('A10_OUT_DIR','docs/validation/a10-2026-11-18');out.mkdir(parents=True,exist_ok=True)
 files=list((root/'apps/lab/authn').glob('*.py'))+[root/'tmp/check_a10.py']
 def hashes():return {str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 before=hashes();results=[]; started=timezone.now().isoformat(); original=views.require_active_binding
@@ -43,7 +43,9 @@ def run(mode):
   assert not user.has_usable_password()
   observed.update(input_authenticated=True,input_binding_exists=False,local_password_available=False)
   valid=Client(HTTP_HOST='app.readiness.test');valid.cookies[settings.SESSION_COOKIE_NAME]=bound.session_key
-  def bypass(request): return SimpleNamespace(user=request.user)
+  # Mutant bỏ guard: trả về binding thật của phiên hợp lệ cho mọi request, để
+  # private_page (có header bằng chứng từ 23/11) chạy tiếp thay vì crash.
+  def bypass(request): return SessionBinding.objects.select_related('group','user').get(session_key=bound.session_key)
   def deny(request):raise PermissionDenied('Injected deny-all')
   context=nullcontext() if mode=='baseline' else patch.object(views,'require_active_binding',bypass if mode=='bypass-binding' else deny)
   try:

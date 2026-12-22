@@ -59,5 +59,33 @@ class KeycloakClientGuardTests(unittest.TestCase):
             client.close()
 
 
+    def test_authenticate_uses_read_only_service_account_in_lab_realm(self):
+        from apps.ledger.keycloak import SERVICE_CLIENT_ID, TOKEN_PATH
+
+        client = LabEventsClient()
+        try:
+            ok = Mock(status_code=200)
+            ok.json.return_value = {"access_token": "tok"}
+            client.session.request = Mock(return_value=ok)
+            client.authenticate("s3cret")
+            args, kwargs = client.session.request.call_args
+            self.assertEqual(args, ("POST", BASE + TOKEN_PATH))
+            self.assertEqual(TOKEN_PATH, "/realms/webauthn-lab/protocol/openid-connect/token")
+            self.assertEqual(kwargs["data"], {"grant_type": "client_credentials"})
+            self.assertEqual(kwargs["auth"], (SERVICE_CLIENT_ID, "s3cret"))
+            self.assertEqual(client.session.headers["Authorization"], "Bearer tok")
+
+            denied = Mock(status_code=401)
+            denied.json.return_value = {"error": "unauthorized_client", "error_description": "SECRET_DETAIL"}
+            client.session.request = Mock(return_value=denied)
+            with self.assertRaisesRegex(LedgerAPIError, "code=unauthorized_client") as caught:
+                client.authenticate("wrong")
+            self.assertNotIn("SECRET_DETAIL", str(caught.exception))
+            with self.assertRaises(LedgerAPIError):
+                client.authenticate("")
+        finally:
+            client.close()
+
+
 if __name__ == "__main__":
     unittest.main()

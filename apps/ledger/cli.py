@@ -8,8 +8,8 @@ from pathlib import Path
 import sys
 from typing import Sequence
 
-from apps.ledger.mapping import event_to_row
-from apps.ledger.schema import COLUMNS, DISPLAY_COLUMNS
+from apps.ledger.mapping import classify_row, event_to_row
+from apps.ledger.schema import COLUMNS, DISPLAY_COLUMNS, EVIDENCE_CLASSES
 from apps.ledger.store import (
     append_pull_log,
     compute_ledger_hashes,
@@ -56,7 +56,7 @@ def _configure_stdout() -> None:
 
 
 def cmd_pull(args: argparse.Namespace) -> int:
-    from apps.ledger.keycloak import CA, LabEventsClient, LedgerAPIError
+    from apps.ledger.keycloak import CA, SERVICE_CLIENT_ID, LabEventsClient, LedgerAPIError
     import requests
 
     since_str = args.since or (datetime.now(VN_TZ).date() - timedelta(days=7)).isoformat()
@@ -74,18 +74,18 @@ def cmd_pull(args: argparse.Namespace) -> int:
         print("Hãy chạy pull trực tiếp trong terminal tương tác; không pipe mật khẩu.")
         return 1
 
-    print("Nhập tài khoản quản trị Keycloak (realm master; không lưu mật khẩu):")
-    username = input("Admin username: ").strip()
-    if not username or "python.exe" in username.lower():
-        print("Tên đăng nhập không hợp lệ.")
+    print(f"Xác thực bằng service account chỉ đọc '{SERVICE_CLIENT_ID}' (realm webauthn-lab).")
+    print("Lấy Client secret tại Admin Console → webauthn-lab → Clients → "
+          f"{SERVICE_CLIENT_ID} → Credentials. Secret không được lưu.")
+    secret = getpass("Client secret (hidden; not saved): ").strip()
+    if not secret or "python.exe" in secret.lower():
+        print("Client secret không hợp lệ.")
         return 1
-    password = getpass("Admin password (hidden; not saved): ")
-    otp = getpass("Admin OTP if configured (otherwise Enter): ")
 
     client = LabEventsClient()
     pulled_at = _utc_now_ms()
     try:
-        client.authenticate(username, password, otp)
+        client.authenticate(secret)
         realm_id = client.realm_id()
         raw_events = client.events(since_str)
         mapped_rows: list[dict[str, str]] = []
@@ -105,7 +105,7 @@ def cmd_pull(args: argparse.Namespace) -> int:
             print("Pull dừng lại: lỗi kết nối HTTPS tới lab Keycloak.")
         return 1
     finally:
-        del password, otp
+        del secret
         client.close()
 
     ledger_path = Path(args.ledger)
@@ -123,6 +123,7 @@ def cmd_pull(args: argparse.Namespace) -> int:
             "added": added,
             "duplicates": duplicates,
             "total_rows": len(merged),
+            "auth": f"client_credentials:{SERVICE_CLIENT_ID}",
             "tool_sha256": compute_ledger_hashes(ROOT),
         },
     )
@@ -148,6 +149,8 @@ def cmd_show(args: argparse.Namespace) -> int:
         for col in COLUMNS:
             print(f"  {col}: {row[col]}")
         print(f"  occurred_at_vn: {_format_vn_time(row['occurred_at_utc'])}")
+        evidence_class = classify_row(row)
+        print(f"  evidence_class: {evidence_class} ({EVIDENCE_CLASSES[evidence_class]})")
         return 0
 
     since_dt: datetime | None = None
@@ -163,6 +166,8 @@ def cmd_show(args: argparse.Namespace) -> int:
         if args.operation and row["operation"] != args.operation:
             continue
         if args.outcome and row["outcome"] != args.outcome:
+            continue
+        if args.evidence_class and classify_row(row) != args.evidence_class:
             continue
         if since_dt is not None:
             try:
@@ -181,6 +186,7 @@ def cmd_show(args: argparse.Namespace) -> int:
     for row in filtered:
         item = {col: row.get(col, "") for col in DISPLAY_COLUMNS}
         item["occurred_at_vn"] = _format_vn_time(row["occurred_at_utc"])
+        item["evidence_class"] = classify_row(row)
         display_rows.append(item)
 
     widths = {
@@ -193,6 +199,22 @@ def cmd_show(args: argparse.Namespace) -> int:
     for item in display_rows:
         print(" | ".join(item[col].ljust(widths[col]) for col in DISPLAY_COLUMNS))
     print(f"\nTổng cộng: {len(display_rows)} dòng.")
+    return 0
+
+
+def cmd_summary(args: argparse.Namespace) -> int:
+    rows = load_rows(Path(args.ledger))
+    counts = {name: 0 for name in EVIDENCE_CLASSES}
+    accounts: dict[str, set[str]] = {name: set() for name in EVIDENCE_CLASSES}
+    for row in rows:
+        name = classify_row(row)
+        counts[name] += 1
+        accounts[name].add(row["lab_account"])
+    print(f"Phân loại {len(rows)} dòng trong {args.ledger}:")
+    width = max(len(name) for name in EVIDENCE_CLASSES)
+    for name, meaning in EVIDENCE_CLASSES.items():
+        users = ", ".join(sorted(accounts[name])) or "-"
+        print(f"  {name.ljust(width)}  {counts[name]:>4}  [{users}]  {meaning}")
     return 0
 
 
@@ -233,11 +255,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="Lọc sự kiện từ thời điểm ISO-8601 hoặc YYYY-MM-DD",
     )
     show_p.add_argument(
+        "--class",
+        dest="evidence_class",
+        choices=tuple(EVIDENCE_CLASSES),
+        default=None,
+        help="Lọc theo phân loại bằng chứng (ví dụ passkey_login_success cho FR-06)",
+    )
+    show_p.add_argument(
         "--id",
         default=None,
         help="Mở chi tiết đúng một dòng theo evidence_id",
     )
     show_p.add_argument(
+        "--ledger",
+        default=str(DEFAULT_LEDGER_PATH),
+        help="Đường dẫn file CSV sổ bằng chứng",
+    )
+
+    summary_p = sub.add_parser("summary", help="Đếm số dòng theo phân loại bằng chứng")
+    summary_p.add_argument(
         "--ledger",
         default=str(DEFAULT_LEDGER_PATH),
         help="Đường dẫn file CSV sổ bằng chứng",
@@ -253,6 +289,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return cmd_pull(args)
     if args.command == "show":
         return cmd_show(args)
+    if args.command == "summary":
+        return cmd_summary(args)
     return 2
 
 

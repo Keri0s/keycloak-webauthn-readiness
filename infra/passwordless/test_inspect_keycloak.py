@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock
 
 from inspect_keycloak import (
-    BASE, CA, InspectionError, LabAPI, collect, observations,
+    BASE, CA, SERVICE_CLIENT_ID, TOKEN_PATH, InspectionError, LabAPI, collect, observations,
     sanitize_client, sanitize_realm,
 )
 
@@ -100,9 +100,30 @@ class InspectionTests(unittest.TestCase):
                 response.json.return_value = payload
                 api.session.request = Mock(return_value=response)
                 with self.assertRaises(InspectionError) as caught:
-                    api.request("POST", "/realms/master/protocol/openid-connect/token")
+                    api.request("POST", TOKEN_PATH)
                 self.assertIn("code=" + expected, str(caught.exception))
                 self.assertNotIn("SECRET", str(caught.exception))
+        finally:
+            api.session.close()
+
+
+class ServiceAccountAuthTests(unittest.TestCase):
+    def test_uses_lab_realm_client_credentials_not_master_password(self):
+        api = LabAPI()
+        try:
+            response = Mock(status_code=200)
+            response.json.return_value = {"access_token": "tok"}
+            api.session.request = Mock(return_value=response)
+            api.authenticate("s3cret")
+            args, kwargs = api.session.request.call_args
+            self.assertEqual(args, ("POST", BASE + TOKEN_PATH))
+            self.assertNotIn("/realms/master/", args[1])
+            self.assertEqual(kwargs["data"], {"grant_type": "client_credentials"})
+            self.assertEqual(kwargs["auth"], (SERVICE_CLIENT_ID, "s3cret"))
+            self.assertNotIn("password", json.dumps(kwargs["data"]))
+            self.assertEqual(api.session.headers["Authorization"], "Bearer tok")
+            with self.assertRaises(InspectionError):
+                api.authenticate("")
         finally:
             api.session.close()
 

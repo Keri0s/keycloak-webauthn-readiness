@@ -20,8 +20,39 @@ from apps.ledger.schema import (
     LAB_ISSUER,
     LAB_REALM,
     LABEL_SAFE_RE,
+    PASSKEY_CREDENTIAL_TYPE,
     REGISTRATION_CONTEXT_ACTION,
+    WEBAUTHN_2FA_CREDENTIAL_TYPE,
 )
+
+
+def classify_row(row: Mapping[str, str]) -> str:
+    """Derive the evidence class of a stored ledger row from its allowlisted columns.
+
+    Deterministic and side-effect free, so historical rows (whose source events have
+    expired in Keycloak) can be re-classified without rewriting the CSV.
+    """
+    source = row.get("source_event_type", "")
+    credential_type = row.get("credential_type", "")
+    has_credential = bool(row.get("credential_id", ""))
+    uv_verified = row.get("uv_checked", "") == "true"
+    if source == "UPDATE_CREDENTIAL":
+        if credential_type == PASSKEY_CREDENTIAL_TYPE and has_credential:
+            return "passkey_registration_success"
+        return "other_registration_success"
+    if source == "UPDATE_CREDENTIAL_ERROR":
+        return "registration_failure"
+    if source == "LOGIN":
+        if not (has_credential and uv_verified):
+            return "other_login_success"
+        if credential_type == PASSKEY_CREDENTIAL_TYPE:
+            return "passkey_login_success"
+        if credential_type == WEBAUTHN_2FA_CREDENTIAL_TYPE:
+            return "webauthn_2fa_login_success"
+        return "other_login_success"
+    if source == "LOGIN_ERROR":
+        return "passkey_login_failure" if row.get("webauthn_error", "") else "other_failure"
+    return "other_failure"
 
 
 def sha256_hex(*parts: str) -> str:

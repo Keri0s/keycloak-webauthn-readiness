@@ -22,6 +22,13 @@ REALM = "webauthn-lab"
 CLIENT = "app-lab"
 CA = ROOT / "infra/.runtime/keycloak-trust/readiness-root.pem"
 OUT = ROOT / "docs/validation/passwordless-preflight"
+# Service account chỉ đọc của realm lab; không dùng tài khoản quản trị realm master.
+SERVICE_CLIENT_ID = "lab-evidence-reader"
+TOKEN_PATH = f"/realms/{REALM}/protocol/openid-connect/token"
+TOKEN_ERROR_CODES = {
+    "invalid_grant", "invalid_client", "unauthorized_client",
+    "invalid_request", "unsupported_grant_type", "temporarily_unavailable",
+}
 
 REALM_FIELDS = (
     "realm", "enabled", "sslRequired", "browserFlow", "registrationFlow",
@@ -123,16 +130,13 @@ class LabAPI:
         if response.status_code != 200:
             # Only fixed, recognized OAuth codes; never print descriptions or raw bodies.
             code = "unclassified"
-            if path == "/realms/master/protocol/openid-connect/token":
+            if path == TOKEN_PATH:
                 try:
                     error = response.json()
                 except ValueError:
                     error = None
                 candidate = error.get("error") if isinstance(error, dict) else None
-                if isinstance(candidate, str) and candidate in {
-                    "invalid_grant", "invalid_client", "unauthorized_client",
-                    "invalid_request", "unsupported_grant_type", "temporarily_unavailable",
-                }:
+                if isinstance(candidate, str) and candidate in TOKEN_ERROR_CODES:
                     code = candidate
             raise InspectionError(f"HTTP {response.status_code}; code={code}; response body omitted")
         try:
@@ -143,12 +147,11 @@ class LabAPI:
     def get(self, path, **kwargs):
         return self.request("GET", f"/admin/realms/{REALM}" + path, **kwargs)
 
-    def authenticate(self, username, password, otp):
-        form = {"grant_type": "password", "client_id": "admin-cli",
-                "username": username, "password": password}
-        if otp:
-            form["totp"] = otp
-        token = self.request("POST", "/realms/master/protocol/openid-connect/token", data=form)
+    def authenticate(self, client_secret):
+        if not client_secret:
+            raise InspectionError("Missing client secret")
+        token = self.request("POST", TOKEN_PATH, data={"grant_type": "client_credentials"},
+                             auth=(SERVICE_CLIENT_ID, client_secret))
         if not isinstance(token.get("access_token"), str):
             raise InspectionError("No access token; token response omitted")
         self.session.headers["Authorization"] = "Bearer " + token["access_token"]
@@ -175,6 +178,7 @@ def collect(api):
     return {
         "schema_version": 1, "captured_at_utc": datetime.now(timezone.utc).isoformat(),
         "source": "Keycloak Admin REST API over verified HTTPS; allowlisted fields only",
+        "auth": f"client_credentials:{SERVICE_CLIENT_ID}",
         "expected_version_from_compose": "26.8.2 (runtime version not queried)",
         "inspector_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "realm": realm, "client": client, "flows": flows, "required_actions": actions,
@@ -199,17 +203,15 @@ def main():
             return 0
         if not sys.stdin.isatty():
             raise InspectionError("Run interactively in your terminal; do not pipe a password")
-        print("Enter the USERNAME you use for Keycloak Admin Console (not a command).")
-        print("'master' is the realm name; use it here only if your admin username is also master.")
-        username = input("Admin username: ").strip()
-        if not username or "python.exe" in username.lower() or "inspect_keycloak.py" in username.lower():
-            raise InspectionError("Enter an admin username, not the PowerShell command")
-        password = getpass("Admin password (hidden; not saved): ")
-        otp = getpass("Admin OTP if configured (otherwise Enter): ")
+        print(f"Authenticating as read-only service account '{SERVICE_CLIENT_ID}' (realm {REALM}).")
+        print(f"Copy its secret from Admin Console > {REALM} > Clients > {SERVICE_CLIENT_ID} > Credentials.")
+        secret = getpass("Client secret (hidden; not saved): ").strip()
+        if "python.exe" in secret.lower() or "inspect_keycloak.py" in secret.lower():
+            raise InspectionError("Paste the client secret, not the PowerShell command")
         try:
-            api.authenticate(username, password, otp)
+            api.authenticate(secret)
         finally:
-            del password, otp
+            del secret
         report = collect(api)
         folder = OUT / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         folder.mkdir(parents=True, exist_ok=False)
@@ -225,7 +227,7 @@ def main():
             print("Inspection stopped: " + str(exc))
         else:
             print("Inspection stopped: HTTPS/network error (details omitted). Check lab DNS, CA and service.")
-        print("No realm/client settings changed. Do not disable MFA to run this tool; use Admin Console if admin-cli login is unavailable.")
+        print("No realm/client settings changed. Do not disable WebAuthn for admins to run this tool; check the service account client and its realm-management roles.")
         return 1
     finally:
         api.session.headers.pop("Authorization", None)

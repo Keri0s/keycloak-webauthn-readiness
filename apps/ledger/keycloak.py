@@ -19,6 +19,10 @@ BASE = LAB_BASE_URL
 REALM = LAB_REALM
 CLIENT = LAB_CLIENT_ID
 CA = ROOT / "infra/.runtime/keycloak-trust/readiness-root.pem"
+# Service account chỉ đọc trong realm lab (realm-management: view-events, view-users,
+# view-realm, view-clients). Không dùng tài khoản quản trị realm master.
+SERVICE_CLIENT_ID = "lab-evidence-reader"
+TOKEN_PATH = f"/realms/{REALM}/protocol/openid-connect/token"
 
 TOKEN_ERROR_CODES = frozenset(
     {
@@ -59,7 +63,7 @@ class LabEventsClient:
         )
         if response.status_code != 200:
             code = "unclassified"
-            if path == "/realms/master/protocol/openid-connect/token":
+            if path == TOKEN_PATH:
                 try:
                     error = response.json()
                 except ValueError:
@@ -79,19 +83,15 @@ class LabEventsClient:
     def get(self, path: str, **kwargs: Any) -> Any:
         return self.request("GET", f"/admin/realms/{REALM}" + path, **kwargs)
 
-    def authenticate(self, username: str, password: str, otp: str = "") -> None:
-        form = {
-            "grant_type": "password",
-            "client_id": "admin-cli",
-            "username": username,
-            "password": password,
-        }
-        if otp:
-            form["totp"] = otp
+    def authenticate(self, client_secret: str) -> None:
+        """Lấy token client_credentials của service account chỉ đọc (không dùng mật khẩu người)."""
+        if not isinstance(client_secret, str) or not client_secret:
+            raise LedgerAPIError("Missing client secret")
         token = self.request(
             "POST",
-            "/realms/master/protocol/openid-connect/token",
-            data=form,
+            TOKEN_PATH,
+            data={"grant_type": "client_credentials"},
+            auth=(SERVICE_CLIENT_ID, client_secret),
         )
         if not isinstance(token, dict) or not isinstance(token.get("access_token"), str):
             raise LedgerAPIError("No access token; token response omitted")

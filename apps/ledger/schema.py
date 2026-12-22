@@ -41,6 +41,7 @@ DISPLAY_COLUMNS: tuple[str, ...] = (
     "registration_context",
     "source_event_type",
     "error_code",
+    "evidence_class",
 )
 
 EVENT_TYPE_MAP: dict[str, tuple[str, str]] = {
@@ -51,6 +52,21 @@ EVENT_TYPE_MAP: dict[str, tuple[str, str]] = {
 }
 
 REGISTRATION_CONTEXT_ACTION = "webauthn-register-passwordless"
+
+PASSKEY_CREDENTIAL_TYPE = "webauthn-passwordless"
+WEBAUTHN_2FA_CREDENTIAL_TYPE = "webauthn"
+
+# Phân loại suy ra từ các cột đã lưu (không ghi vào CSV), xem mapping.classify_row.
+EVIDENCE_CLASSES: dict[str, str] = {
+    "passkey_registration_success": "FR-06: đăng ký passkey passwordless thành công, có credential ID",
+    "passkey_login_success": "FR-06: đăng nhập bằng assertion passkey passwordless, UV=true, có credential ID",
+    "passkey_login_failure": "FR-07: trình duyệt/authenticator báo lỗi WebAuthn (Cancel, timeout hoặc lỗi nền tảng; sổ không phân biệt)",
+    "registration_failure": "Đăng ký credential thất bại",
+    "other_registration_success": "UPDATE_CREDENTIAL không phải passkey passwordless (mật khẩu, WebAuthn 2FA) hoặc thiếu credential ID",
+    "webauthn_2fa_login_success": "Đăng nhập mật khẩu + WebAuthn 2FA (flow cũ), không phải passkey passwordless",
+    "other_login_success": "LOGIN không có assertion passkey UV=true (mật khẩu + đăng ký, SSO, UV không xác minh)",
+    "other_failure": "LOGIN_ERROR không có lỗi WebAuthn (lỗi giao thức OIDC, user không hợp lệ, mật khẩu sai...)",
+}
 
 EVENT_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 LAB_ACCOUNT_RE = re.compile(r"^[A-Za-z0-9._@-]{1,64}$")

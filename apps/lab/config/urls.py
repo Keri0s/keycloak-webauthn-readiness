@@ -14,7 +14,6 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.urls import path
 
 from authn.views import (
@@ -27,9 +26,10 @@ from authn.views import (
     private_page,
 )
 
+# Không mở Django admin: app lab chỉ đăng nhập qua Keycloak (D07), không giữ
+# form mật khẩu nội bộ. Quản trị tài khoản lab thực hiện trên Keycloak.
 urlpatterns = [
     path("", home, name="home"),
-    path("admin/", admin.site.urls),
     path("auth/login/", oidc_login, name="oidc_login"),
     path("auth/callback/", oidc_callback, name="oidc_callback"),
     path("private/", private_page, name="private"),
