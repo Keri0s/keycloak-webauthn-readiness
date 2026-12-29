@@ -127,11 +127,12 @@ STATIC_URL = 'static/'
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
 
-# SECURE_PROXY_SSL_HEADER giúp Django nhận biết kết nối ban đầu là HTTPS qua Caddy. 
+# SECURE_PROXY_SSL_HEADER giúp Django nhận biết kết nối ban đầu là HTTPS qua Caddy.
 # Các thiết lập cookie chuẩn bị cho phiên đăng nhập qua HTTPS.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
@@ -150,15 +151,13 @@ OIDC_ISSUER = os.environ["OIDC_ISSUER"]
 OIDC_CLIENT_ID = os.environ["OIDC_CLIENT_ID"]
 OIDC_CLIENT_SECRET = os.environ["OIDC_CLIENT_SECRET"]
 
-OIDC_CA_BUNDLE = str(
-    BASE_DIR.parent.parent
-    / "infra/.runtime/caddy-data/caddy/pki/authorities/local/root.crt"
-)
+OIDC_CA_BUNDLE = str(BASE_DIR / ".runtime/certs/caddy-root.crt")
 
 # Giới hạn 1 phiên là 15p
 OIDC_APP_SESSION_AGE = 15 * 60
 
 OIDC_REDIRECT_URI = "https://app.readiness.test:9443/auth/callback/"
+
 
 
 def omit_callback_log(record):

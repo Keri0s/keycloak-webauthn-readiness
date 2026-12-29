@@ -3,8 +3,10 @@ name: readiness-lab
 services:
   caddy:
     image: caddy:2.11.9-alpine
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:9443:9443"
+      - "9443:9443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./.runtime/caddy-data:/data
