@@ -81,3 +81,59 @@ Vấn đề phân loại của sổ phát hiện trong đợt này:
 - Trang hiển thị (mật khẩu hay passkey) cho biết user đã có passkey hay chưa.
 - Chưa kéo các sự kiện này vào `evidence/ledger/so_bang_chung.csv` (cần tài khoản quản trị). 6 dòng `LOGIN_ERROR` của `lab-user-02` từ 16:56Z đến 17:24Z là nhiễu kiểm thử, xem báo cáo 21/12.
 - Chưa có bản `inspection.json` mới sau khi đổi flow.
+## Phụ lục: Kiểm thử bổ sung trên Ubuntu — 30/12/2026
+
+### 1. Mục tiêu và môi trường
+
+Thực hiện lại bộ kiểm thử Virtual Authenticator sau khi điều chỉnh script xử lý thao tác đăng nhập Passkey và chờ kết quả xác thực thất bại.
+
+- Hệ điều hành: Ubuntu (máy ảo).
+- Browser: Microsoft Edge 159.0.4402.72.
+- Playwright Core: 1.66.1.
+- Chế độ chạy: headless.
+- Authenticator: Chromium CDP Virtual Authenticator, CTAP 2.1, internal transport, resident key.
+- User Verification: mô phỏng bằng CDP.
+- Keycloak: 26.8.2.
+- RP ID: `auth.readiness.test`.
+
+### 2. Kết quả kiểm thử
+
+Lần chạy chính thức: `runs/20261230T122735Z`
+
+Thời điểm bắt đầu: `2026-12-30T12:27:37.537Z` (UTC).
+
+| Ca kiểm thử | Nội dung | Kết quả |
+|---|---|---|
+| V00 | Tài khoản chưa có Passkey, yêu cầu xác minh ban đầu bằng mật khẩu | PASS |
+| V01 | Keycloak yêu cầu đăng ký Passkey | PASS |
+| V02 | Đăng ký Passkey trên Virtual Authenticator | PASS |
+| V03 | Đăng xuất sau đăng ký | PASS |
+| V04 | Đăng nhập lại, yêu cầu Passkey thay vì mật khẩu | PASS |
+| V05 | Đăng nhập bằng credential vừa đăng ký, truy cập `/private/` | PASS |
+| V06 | Đăng xuất qua ứng dụng, truy cập `/private/` bị từ chối | PASS |
+| V07 | Đặt UV=false, kiểm tra đăng nhập thất bại và không fallback mật khẩu | PASS |
+
+**Tổng kết: 8/8 PASS.**
+
+### 3. Bằng chứng chính
+
+- V02: Virtual Authenticator tạo được resident credential với RP ID `auth.readiness.test`.
+- V05: Đăng nhập thành công bằng credential vừa đăng ký; bộ đếm sign count tăng từ 1 lên 2; ứng dụng trả HTTP 200.
+- V06: Sau đăng xuất, truy cập `/private/` bị từ chối với HTTP 403.
+- V07: Sau khi đặt User Verification thành false, thao tác Passkey kết thúc tại trang lỗi Passkey của Keycloak; không xuất hiện ô mật khẩu dự phòng và `/private/` trả HTTP 403.
+
+Bằng chứng kết quả đã loại bỏ các định danh credential, user handle, Keycloak user ID và session/subject reference được lưu tại:
+
+`runs/20261230T122735Z/results-public.json`
+
+### 4. Giới hạn và cách diễn giải
+
+V07 sử dụng Virtual Authenticator và cờ UV=false được điều khiển bằng Chromium CDP. Kết quả quan sát cho thấy thao tác Passkey thất bại, không có fallback mật khẩu và ứng dụng không cấp quyền truy cập.
+
+Thông báo trên giao diện là lỗi Passkey chung của trình duyệt/Keycloak. Vì vậy, kết quả này không được xem là bằng chứng độc lập xác định chính xác nguyên nhân giao thức là UV bị Keycloak từ chối.
+
+Bài kiểm thử không chứng minh việc sử dụng TPM, Windows Hello hoặc PIN phần cứng thực tế.
+
+### 5. Kết luận
+
+Bộ kiểm thử bổ sung trên Ubuntu xác nhận các luồng đăng ký Passkey, đăng nhập, đăng xuất và từ chối truy cập sau đăng xuất hoạt động đúng theo các điều kiện kiểm thử đã thiết lập. Cả 8 ca V00–V07 đều đạt PASS trong lần chạy được ghi nhận ngày 30/12/2026.
