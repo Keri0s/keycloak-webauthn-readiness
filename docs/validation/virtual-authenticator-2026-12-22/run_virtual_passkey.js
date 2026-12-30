@@ -60,9 +60,10 @@ async function credentials(cdp, authenticatorId) {
 }
 
 function linkDjangoUser(subject) {
-  const root = path.resolve(__dirname, '..', '..');
-  const py = path.join(root, 'apps', 'lab', '.venv', 'Scripts', 'python.exe');
-  const code = "exec(compile(open('../../tmp/webauthn-virtual/link_user.py', encoding='utf-8').read(), 'link_user.py', 'exec'))";
+  const root = path.resolve(__dirname, '..', '..', '..');
+  const py = path.join(root, 'apps', 'lab', '.venv', 'bin', 'python');
+  const linkScript = path.join(__dirname, 'link_user.py');
+  const code = `exec(compile(open(${JSON.stringify(linkScript)}, encoding='utf-8').read(), 'link_user.py', 'exec'))`;
   return execFileSync(py, ['manage.py', 'shell', '-c', code], {
     cwd: path.join(root, 'apps', 'lab'), encoding: 'utf8',
     env: { ...process.env, PYTHONIOENCODING: 'utf-8', LINK_USERNAME: USER, LINK_SUBJECT: subject },
@@ -91,7 +92,7 @@ async function clickAndWaitApp(page, el) {
     if (u === `${APP}/private/`) { seen.private = r.status(); seen.headers = r.headers(); }
   };
   page.on('response', onResp);
-  await el.click();
+  await el.click({ noWaitAfter: true, timeout: 10000 });
   await page.waitForURL((u) => u.href.startsWith(APP), { timeout: 30000 }).catch(() => {});
   await page.waitForLoadState('domcontentloaded');
   await page.waitForTimeout(500);
