@@ -1,0 +1,20 @@
+﻿ma_ca,trang_thai_goc,ket_qua_bo_sung,trang_thai_bao_cao,thoi_diem_UTC,nguon_tu_goc_du_an
+A1,PASS,,PASS,2026-12-30T15:31:06.834503+00:00,docs/validation/session-5cases-2026-12-30/report.md
+A2,PASS,,PASS,2026-12-30T15:31:09.204730+00:00,docs/validation/session-5cases-2026-12-30/report.md
+A3,PASS,,PASS,2026-11-16T17:27:17.242992+00:00,tests/fixtures/session-mapping-cases.yaml
+A4,PASS,,PASS,2026-11-16T17:27:17.848379+00:00,tests/fixtures/session-mapping-cases.yaml
+A5,PASS,,PASS,2026-11-16T17:27:18.117595+00:00,tests/fixtures/session-mapping-cases.yaml
+A6a,NOT_RUN,PASS,PASS,2026-12-30T15:53:10.859605+00:00,docs/validation/session-order-2026-12-30/run-1.json | docs/validation/session-order-2026-12-30/run-2.json
+A6b,NOT_RUN,PASS,PASS,2026-12-30T15:53:11.259266+00:00,docs/validation/session-order-2026-12-30/run-1.json | docs/validation/session-order-2026-12-30/run-2.json
+A7,PASS,,PASS,2026-11-16T17:46:27.615787+00:00,tests/fixtures/session-mapping-cases.yaml
+A8,NOT_RUN,,NOT_RUN,,tests/fixtures/session-mapping-cases.yaml
+A9a,NOT_RUN,PASS,PASS,2026-12-30T15:53:11.629270+00:00,docs/validation/session-order-2026-12-30/run-1.json | docs/validation/session-order-2026-12-30/run-2.json
+A9b,PASS,,PASS,2026-12-30T15:31:13.248606+00:00,docs/validation/session-5cases-2026-12-30/report.md
+A10,PASS,,PASS,2026-11-18T10:28:42.671056+00:00,tests/fixtures/session-mapping-cases.yaml
+A11,PASS,,PASS,2026-11-17T12:57:18.999621+00:00,tests/fixtures/session-mapping-cases.yaml
+A12,PASS,,PASS,2026-12-30T15:31:15.386133+00:00,docs/validation/session-5cases-2026-12-30/report.md
+A13a,PASS,,PASS,2026-12-30T15:31:18.873230+00:00,docs/validation/session-5cases-2026-12-30/report.md
+A13b,NOT_RUN,,NOT_RUN,,tests/fixtures/session-mapping-cases.yaml
+A14,PASS,,PASS,2026-11-17T15:16:47.816477+00:00,tests/fixtures/session-mapping-cases.yaml
+A15,PASS,,PASS,2026-11-17T17:02:36.086058+00:00,tests/fixtures/session-mapping-cases.yaml
+A16,PASS,,PASS,2026-11-17T17:09:45.731950+00:00,tests/fixtures/session-mapping-cases.yaml

@@ -1,0 +1,67 @@
+{
+  "case": "A13a",
+  "started_at": "2026-12-30T15:31:18.873230+00:00",
+  "finished_at": "2026-12-30T15:31:19.862030+00:00",
+  "python": "3.12.10",
+  "django": "5.2.19",
+  "database": "postgresql",
+  "source_bundle_sha256": "7a3e1b7e7e74db69bb13dc14e9d9591cc202a273e9b67c5277390d8afe3c87cc",
+  "status": "PASS",
+  "observed": {
+    "before_http": {
+      "D01": 200,
+      "D02": 200,
+      "D03": 200,
+      "D04": 200,
+      "D05": 200,
+      "D06": 200,
+      "D07": 200
+    },
+    "revocation_result": {
+      "marker_created": true,
+      "groups_revoked": 1,
+      "bindings_revoked": 2,
+      "sessions_deleted": 2
+    },
+    "revoked_binding_ids": [
+      "B01",
+      "B02"
+    ],
+    "active_binding_ids": [
+      "B03",
+      "B04",
+      "B05",
+      "B06",
+      "B07"
+    ],
+    "app_other_marker_absent": true,
+    "django_session_states": {
+      "D01": "INVALIDATED",
+      "D02": "INVALIDATED",
+      "D03": "AUTHENTICATED",
+      "D04": "AUTHENTICATED",
+      "D05": "AUTHENTICATED",
+      "D06": "AUTHENTICATED",
+      "D07": "AUTHENTICATED"
+    },
+    "after_commit_http": {
+      "D01": 403,
+      "D02": 403,
+      "D03": 200,
+      "D04": 200,
+      "D05": 200,
+      "D06": 200,
+      "D07": 200
+    },
+    "access": {
+      "D01": "DENY",
+      "D02": "DENY",
+      "D03": "ALLOW",
+      "D04": "ALLOW",
+      "D05": "ALLOW",
+      "D06": "ALLOW",
+      "D07": "ALLOW"
+    },
+    "probe_data_cleaned": true
+  }
+}

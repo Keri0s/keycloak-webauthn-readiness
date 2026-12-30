@@ -204,10 +204,22 @@ cases:
     resolved_user: {D-NEW: U1}
   evidence_required: [Kết quả đối chiếu các trường binding., Kết quả truy cập và user được nhận diện.]
   execution:
-    status: NOT_RUN
-    observed: null
-    evidence: []
-    executed_at: null
+    status: PASS
+    observed:
+      callback_http: 302
+      new_group_count: 1
+      new_binding_count: 1
+      binding_matches: {issuer_id: KC-A, client_id: app-lab, subject: SUB-A-U1, sid: S01, user_id: U1, django_session_ref: D-NEW}
+      django_session_states: {D-NEW: AUTHENTICATED}
+      access: {D-NEW: ALLOW}
+      protected_http: {D-NEW: 200}
+      resolved_user: {D-NEW: U1}
+      probe_data_cleaned: true
+    evidence:
+    - 'PostgreSQL integration run: docs/validation/session-5cases-2026-12-30/a1_a2_results.json and report.md.'
+    - 'tmp/check_a1_a2.py; source bundle SHA256 e82dcd086c5550f4971f074f32e0984bc0514ca74091dc09374d00322334e135.'
+    - 'Real Django /auth/callback/, Authlib RS256 JWT validation, PostgreSQL sessions, /private/ after commit; mocked token/JWKS HTTP with synthetic RSA key.'
+    executed_at: '2026-12-30T15:31:06.834503+00:00'
 - id: A2
   title: Binding dùng mã phiên sau rotation
   fixture_set: anonymous_login
@@ -227,10 +239,23 @@ cases:
   evidence_required: [So sánh nội bộ xác nhận key trước và sau khác nhau; không xuất key thật., Binding chỉ liên
       kết phiên cuối cùng; kiểm quyền bằng phiên cũ/mới.]
   execution:
-    status: NOT_RUN
-    observed: null
-    evidence: []
-    executed_at: null
+    status: PASS
+    observed:
+      callback_http: 302
+      session_key_rotated: true
+      old_django_session_deleted: true
+      active_binding_session_refs: [D-NEW]
+      active_binding_count_for_old_session: 0
+      django_session_states: {D-TEMP: NO_AUTHENTICATED_SESSION, D-NEW: AUTHENTICATED}
+      access: {D-TEMP: DENY, D-NEW: ALLOW}
+      protected_http: {D-TEMP: 403, D-NEW: 200}
+      resolved_user: {D-TEMP: null, D-NEW: U1}
+      probe_data_cleaned: true
+    evidence:
+    - 'PostgreSQL integration run: docs/validation/session-5cases-2026-12-30/a1_a2_results.json and report.md.'
+    - 'tmp/check_a1_a2.py; source bundle SHA256 e82dcd086c5550f4971f074f32e0984bc0514ca74091dc09374d00322334e135.'
+    - 'Pre-existing anonymous D-TEMP rotated on real callback and deleted from django_session; raw session keys compared in memory only.'
+    executed_at: '2026-12-30T15:31:09.204730+00:00'
 - id: A3
   title: Thu hồi không lan sang phiên Keycloak khác của cùng user
   fixture_set: active_sessions
@@ -542,10 +567,24 @@ cases:
       old_callback_authorization_outcome: REJECTED
       new_sid_login_outcome: ACCEPTED
     execution:
-      status: NOT_RUN
-      observed: null
-      evidence: []
-      executed_at: null
+      status: PASS
+      observed:
+        active_group_count_for_revoked_sid: 0
+        authenticated_session_issued_for_s01: false
+        revocation_marker_preserved: true
+        old_callback_authorization_outcome: REJECTED
+        old_callback_http: 403
+        new_sid_login_outcome: ACCEPTED
+        new_sid_callback_http: 302
+        django_session_states: {D-CANDIDATE: NO_AUTHENTICATED_SESSION, D-NEW-S02: AUTHENTICATED}
+        access: {D-PENDING: DENY, D-CANDIDATE: DENY, D-NEW-S02: ALLOW}
+        protected_http: {D-PENDING: 403, D-CANDIDATE: 403, D-NEW-S02: 200}
+        probe_data_cleaned: true
+      evidence:
+      - 'PostgreSQL integration run: docs/validation/session-5cases-2026-12-30/a9b_results.json and report.md.'
+      - 'tmp/check_a9b.py; source bundle SHA256 5471c371ebd182b303ea0bcf3f0ecf03057f26e5ba6006f3d64576769e39dc06.'
+      - 'Persisted SIDRevocationMarker without group blocks S01 callback (403) while allowing subsequent S02 login (200); sequential variant, does not substitute A9a concurrency.'
+      executed_at: '2026-12-30T15:31:13.248606+00:00'
   evidence_required: ['Marker lưu được khi không có group, trace của callback/logout và backend probes.', Biến thể
       concurrency chạy PostgreSQL với giao dịch/connection độc lập.]
   execution: {status_rule: DERIVED_FROM_VARIANTS}
@@ -639,10 +678,28 @@ cases:
       resolved_user: {D-CANDIDATE: null}
   evidence_required: [Email claim trùng U1 đã có trong catalog nhưng không liên kết hoặc tạo user/identity/group/binding.]
   execution:
-    status: NOT_RUN
-    observed: null
-    evidence: []
-    executed_at: null
+    status: PASS
+    observed:
+      login_outcome: REJECTED
+      callback_http: 403
+      new_user_count: 0
+      new_external_identity_count: 0
+      linked_to_existing_user_by_email: false
+      existing_user_ids_unchanged: [U1, U2]
+      new_group_count: 0
+      new_binding_count: 0
+      authenticated_session_issued: false
+      django_session_states: {D-CANDIDATE: NO_AUTHENTICATED_SESSION}
+      access: {D-CANDIDATE: DENY}
+      protected_http: {D-CANDIDATE: 403}
+      resolved_user: {D-CANDIDATE: null}
+      positive_control_kc_b_u2: {callback_http: 302, protected_http: 200}
+      probe_data_cleaned: true
+    evidence:
+    - 'PostgreSQL integration run: docs/validation/session-5cases-2026-12-30/a12_results.json and report.md.'
+    - 'tmp/check_a12.py; source bundle SHA256 b3b9f74d09df9a4912231c144c3ee982f6509acfa0b628cfb3f583926ea659b0.'
+    - 'Signed callback on KC-B carrying verified email matching existing U1 rejected (403) with zero new users/identities/groups/bindings; paired with positive control SUB-B-U2 on KC-B (200).'
+    executed_at: '2026-12-30T15:31:15.386133+00:00'
 - id: A13
   title: Thu hồi không vượt phạm vi client
   fixture_set: cross_client_sessions
@@ -678,10 +735,36 @@ cases:
         D06: ALLOW
         D07: ALLOW
     execution:
-      status: NOT_RUN
-      observed: null
-      evidence: []
-      executed_at: null
+      status: PASS
+      observed:
+        before_http: {D01: 200, D02: 200, D03: 200, D04: 200, D05: 200, D06: 200, D07: 200}
+        revocation_result: {marker_created: true, groups_revoked: 1, bindings_revoked: 2, sessions_deleted: 2}
+        revoked_binding_ids: [B01, B02]
+        active_binding_ids: [B03, B04, B05, B06, B07]
+        app_other_marker_absent: true
+        django_session_states:
+          D01: INVALIDATED
+          D02: INVALIDATED
+          D03: AUTHENTICATED
+          D04: AUTHENTICATED
+          D05: AUTHENTICATED
+          D06: AUTHENTICATED
+          D07: AUTHENTICATED
+        after_commit_http: {D01: 403, D02: 403, D03: 200, D04: 200, D05: 200, D06: 200, D07: 200}
+        access:
+          D01: DENY
+          D02: DENY
+          D03: ALLOW
+          D04: ALLOW
+          D05: ALLOW
+          D06: ALLOW
+          D07: ALLOW
+        probe_data_cleaned: true
+      evidence:
+      - 'PostgreSQL integration run: docs/validation/session-5cases-2026-12-30/a13a_results.json and report.md.'
+      - 'tmp/check_a13a.py; source bundle SHA256 7a3e1b7e7e74db69bb13dc14e9d9591cc202a273e9b67c5277390d8afe3c87cc.'
+      - 'Committed SID revocation on app-lab invalidates D01/D02 (403) while preserving D06/D07 on app-other sharing identical issuer, user and sid S01 (200).'
+      executed_at: '2026-12-30T15:31:18.873230+00:00'
   - id: A13b
     title: Thu hồi theo sub không ảnh hưởng client khác
     revocation_context: verified_revocation_a_sub_u1
@@ -840,7 +923,7 @@ cases:
     - 'Additional assistant-run reliability audit: docs/validation/a16-reliability-2026-11-18/report.md and results.json; original baseline reproduced on local PostgreSQL.'
     - 'A16 catches removed ownership guard and persisted state corruption. Reject-all mutant survives original A16; added positive control in tmp/audit_a16_reliability.py catches it. Other cases not mutation-audited.'
     executed_at: '2026-11-17T17:09:45.731950+00:00'
-limitations: [Đã ghi kết quả chạy riêng cho A3/A4/A5/A7/A11/A14/A15/A16., A3/A4/A5 dùng cùng fixture nhưng kiểm
+limitations: [Đã ghi kết quả chạy riêng cho 14/19 ca lá gồm A1/A2/A3/A4/A5/A7/A9b/A10/A11/A12/A13a/A14/A15/A16., A3/A4/A5 dùng cùng fixture nhưng kiểm
     các lỗi khác nhau; không suy từ một ca rằng các ca khác đã đạt., Nhiều tab trình duyệt không mặc nhiên là nhiều
     phiên Django; phải quan sát cookie/session thực tế ở integration., Một request đã hoàn thành trước thu hồi không
     thể được hoàn tác chỉ bằng logout., Đạt các ca logic không đồng nghĩa toàn bộ vấn đề A hoặc các vấn đề B/C/D
@@ -850,7 +933,7 @@ limitations: [Đã ghi kết quả chạy riêng cho A3/A4/A5/A7/A11/A14/A15/A16
     sau subject-wide logout; cutoff và phục hồi còn OPEN., A11 kiểm dùng lại group đã tồn tại; cạnh tranh tạo đồng
     thời hai group mới còn cần ca riêng khi chốt cơ chế đồng bộ., Việc định nghĩa fixture/expected không phải kết
     quả thực thi. Không kết luận đã hết lỗi hoặc đã nghiệm thu A.]
-updated_on: '2026-11-18'
+updated_on: '2026-12-30'
 execution: {status_rule: DERIVED_FROM_CASES}
 execution_aggregation:
   leaf_statuses: [NOT_RUN, IN_PROGRESS, PASS, FAIL, BLOCKED]

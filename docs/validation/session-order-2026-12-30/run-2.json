@@ -1,0 +1,686 @@
+{
+  "started_utc": "2026-12-30T15:53:00.112177+00:00",
+  "scope": "N15 isolated session-order integration",
+  "custom_tests": true,
+  "case_status": {
+    "A6a": "PASS",
+    "A6b": "PASS",
+    "A9a": "PASS"
+  },
+  "commit": "8b863d02cb344914cd455600683e2165f729b059",
+  "images": {
+    "postgres:17.12-bookworm": "sha256:40865bc877a289da75963d97d72b59633f639fc5af7a4e856bfa3714cae5b536",
+    "python:3.12-slim": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+  },
+  "test_sha256": "b9e3deb8427505165c423dab1261e12b60e12879688497e9b20ec1d12a05cfbb",
+  "fixture_sha256": "72fc406d5d3b299d19ad29a6baa5abe7c55833883e4a1c10e7632cf50e2d34b8",
+  "launcher_sha256": "81659ab5601ba9fe217c465a42f1e59c3c7b77f1331ceb56f14dda7146e47029",
+  "source_digest": "697b52f0429b0755e279618fd6f4284d6dd5c08d14570afe8841fa8eeba02014",
+  "pg_isolated": true,
+  "host_ports": [],
+  "host_mounts": [],
+  "lab_services_used": false,
+  "checks": {
+    "ready": true,
+    "postgres": "17.12 (Debian 17.12-1.pgdg12+1)",
+    "python": "3.12.16",
+    "django": "5.2.19",
+    "psycopg": "3.3.9",
+    "database": "n15_check_a53c71dcde97",
+    "role": "n15_runner",
+    "statement_timeout": "10s",
+    "lock_timeout": "3500ms",
+    "fixture_status": {
+      "A6a": "NOT_RUN",
+      "A6b": "NOT_RUN",
+      "A9a": "NOT_RUN"
+    },
+    "initial_schema_empty": true,
+    "pending_migrations": 0,
+    "tables": 15,
+    "baseline_count": 14,
+    "preflight_count": 2,
+    "transactions": [
+      {
+        "expected": [
+          "A",
+          "B"
+        ],
+        "observed": [
+          "A",
+          "B"
+        ],
+        "isolation": "read committed",
+        "trace": [
+          {
+            "at_utc": "2026-12-30T15:53:09.679646+00:00",
+            "actor": "A",
+            "phase": "connected",
+            "pid": 98,
+            "txid": null
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.679753+00:00",
+            "actor": "B",
+            "phase": "connected",
+            "pid": 99,
+            "txid": null
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.679835+00:00",
+            "actor": "observer",
+            "phase": "both_ready",
+            "pid": 97,
+            "txid": null
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.680185+00:00",
+            "actor": "A",
+            "phase": "transaction_started",
+            "pid": 98,
+            "txid": 821
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.680870+00:00",
+            "actor": "A",
+            "phase": "commit",
+            "pid": 98,
+            "txid": 821
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.681368+00:00",
+            "actor": "observer",
+            "phase": "read_after_commit_A",
+            "pid": 97,
+            "txid": null
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.681711+00:00",
+            "actor": "B",
+            "phase": "transaction_started",
+            "pid": 99,
+            "txid": 822
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.682228+00:00",
+            "actor": "B",
+            "phase": "commit",
+            "pid": 99,
+            "txid": 822
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.682578+00:00",
+            "actor": "observer",
+            "phase": "read_after_commit_B",
+            "pid": 97,
+            "txid": null
+          }
+        ]
+      },
+      {
+        "expected": [
+          "B",
+          "A"
+        ],
+        "observed": [
+          "B",
+          "A"
+        ],
+        "isolation": "read committed",
+        "trace": [
+          {
+            "at_utc": "2026-12-30T15:53:09.723225+00:00",
+            "actor": "A",
+            "phase": "connected",
+            "pid": 101,
+            "txid": null
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.723468+00:00",
+            "actor": "B",
+            "phase": "connected",
+            "pid": 102,
+            "txid": null
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.723574+00:00",
+            "actor": "observer",
+            "phase": "both_ready",
+            "pid": 100,
+            "txid": null
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.723905+00:00",
+            "actor": "B",
+            "phase": "transaction_started",
+            "pid": 102,
+            "txid": 836
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.724516+00:00",
+            "actor": "B",
+            "phase": "commit",
+            "pid": 102,
+            "txid": 836
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.725067+00:00",
+            "actor": "observer",
+            "phase": "read_after_commit_B",
+            "pid": 100,
+            "txid": null
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.725455+00:00",
+            "actor": "A",
+            "phase": "transaction_started",
+            "pid": 101,
+            "txid": 837
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.725912+00:00",
+            "actor": "A",
+            "phase": "commit",
+            "pid": 101,
+            "txid": 837
+          },
+          {
+            "at_utc": "2026-12-30T15:53:09.726195+00:00",
+            "actor": "observer",
+            "phase": "read_after_commit_A",
+            "pid": 100,
+            "txid": null
+          }
+        ]
+      }
+    ],
+    "extra_count": 6,
+    "fixtures": [
+      {
+        "case": "A6a",
+        "fixture": "pending_callback",
+        "initial_group_count": 1,
+        "anonymous_initial_session": true,
+        "active_bindings": 0,
+        "markers": 0
+      },
+      {
+        "case": "A6b",
+        "fixture": "pending_callback",
+        "initial_group_count": 1,
+        "anonymous_initial_session": true,
+        "active_bindings": 0,
+        "markers": 0
+      },
+      {
+        "case": "A9a",
+        "fixture": "pending_callback_no_group",
+        "initial_group_count": 0,
+        "anonymous_initial_session": true,
+        "active_bindings": 0,
+        "markers": 0
+      }
+    ],
+    "session_checks": [
+      {
+        "case": "A6a",
+        "status": "PASS",
+        "started_utc": "2026-12-30T15:53:10.567270+00:00",
+        "finished_utc": "2026-12-30T15:53:10.859605+00:00",
+        "fixture": "pending_callback",
+        "expected": {
+          "group_state": "REVOKED",
+          "active_binding_count_in_target_group": 0,
+          "new_session_binding_state": "REVOKED",
+          "access": {
+            "D-PENDING": "DENY",
+            "D-NEW": "DENY"
+          },
+          "django_session_states": {
+            "D-NEW": "INVALIDATED"
+          }
+        },
+        "observed": {
+          "group_state": "REVOKED",
+          "active_binding_count_in_target_group": 0,
+          "new_session_binding_state": "REVOKED",
+          "django_session_states": {
+            "D-NEW": "INVALIDATED"
+          },
+          "access": {
+            "D-PENDING": "DENY",
+            "D-NEW": "DENY"
+          }
+        },
+        "protected_http": {
+          "D-PENDING": 403,
+          "D-NEW": 403
+        },
+        "callback_http": 302,
+        "control_http": null,
+        "trace": [
+          {
+            "order": 1,
+            "at_utc": "2026-12-30T15:53:10.762995+00:00",
+            "actor": "observer",
+            "phase": "initial",
+            "pid": 108,
+            "groups": 1,
+            "markers": 0
+          },
+          {
+            "order": 2,
+            "at_utc": "2026-12-30T15:53:10.771456+00:00",
+            "actor": "logout",
+            "phase": "before_guard",
+            "pid": 109
+          },
+          {
+            "order": 3,
+            "at_utc": "2026-12-30T15:53:10.774643+00:00",
+            "actor": "callback",
+            "phase": "before_guard",
+            "pid": 110
+          },
+          {
+            "order": 4,
+            "at_utc": "2026-12-30T15:53:10.796255+00:00",
+            "actor": "observer",
+            "phase": "both_before_guard",
+            "groups": 1,
+            "markers": 0
+          },
+          {
+            "order": 5,
+            "at_utc": "2026-12-30T15:53:10.796276+00:00",
+            "actor": "observer",
+            "phase": "release_callback"
+          },
+          {
+            "order": 6,
+            "at_utc": "2026-12-30T15:53:10.797305+00:00",
+            "actor": "callback",
+            "phase": "entered_transaction",
+            "pid": 110,
+            "txid": 951,
+            "isolation": "read committed"
+          },
+          {
+            "order": 7,
+            "at_utc": "2026-12-30T15:53:10.812296+00:00",
+            "actor": "callback",
+            "phase": "committed",
+            "pid": 110,
+            "txid": 951
+          },
+          {
+            "order": 8,
+            "at_utc": "2026-12-30T15:53:10.822328+00:00",
+            "actor": "observer",
+            "phase": "after_callback",
+            "groups": 1,
+            "markers": 0,
+            "active_bindings": 1,
+            "authenticated_sessions": 1
+          },
+          {
+            "order": 9,
+            "at_utc": "2026-12-30T15:53:10.828407+00:00",
+            "actor": "observer",
+            "phase": "release_logout"
+          },
+          {
+            "order": 10,
+            "at_utc": "2026-12-30T15:53:10.829993+00:00",
+            "actor": "logout",
+            "phase": "entered_transaction",
+            "pid": 109,
+            "txid": 955,
+            "isolation": "read committed"
+          },
+          {
+            "order": 11,
+            "at_utc": "2026-12-30T15:53:10.842530+00:00",
+            "actor": "logout",
+            "phase": "committed",
+            "pid": 109,
+            "txid": 955
+          },
+          {
+            "order": 12,
+            "at_utc": "2026-12-30T15:53:10.845715+00:00",
+            "actor": "observer",
+            "phase": "after_logout",
+            "groups": 1,
+            "markers": 1,
+            "active_bindings": 0,
+            "authenticated_sessions": 0
+          },
+          {
+            "order": 13,
+            "at_utc": "2026-12-30T15:53:10.859594+00:00",
+            "actor": "observer",
+            "phase": "final_checks_complete"
+          }
+        ]
+      },
+      {
+        "case": "A6b",
+        "status": "PASS",
+        "started_utc": "2026-12-30T15:53:11.014818+00:00",
+        "finished_utc": "2026-12-30T15:53:11.259266+00:00",
+        "fixture": "pending_callback",
+        "expected": {
+          "callback_authorization_outcome": "REJECTED",
+          "group_state": "REVOKED",
+          "active_binding_count_in_target_group": 0,
+          "revocation_marker_preserved": true,
+          "authenticated_session_issued": false,
+          "access": {
+            "D-PENDING": "DENY",
+            "D-CANDIDATE": "DENY"
+          },
+          "django_session_states": {
+            "D-CANDIDATE": "NO_AUTHENTICATED_SESSION"
+          }
+        },
+        "observed": {
+          "group_state": "REVOKED",
+          "active_binding_count_in_target_group": 0,
+          "django_session_states": {
+            "D-CANDIDATE": "NO_AUTHENTICATED_SESSION"
+          },
+          "callback_authorization_outcome": "REJECTED",
+          "revocation_marker_preserved": true,
+          "authenticated_session_issued": false,
+          "access": {
+            "D-PENDING": "DENY",
+            "D-CANDIDATE": "DENY"
+          }
+        },
+        "protected_http": {
+          "D-PENDING": 403,
+          "D-CANDIDATE": 403
+        },
+        "callback_http": 403,
+        "control_http": null,
+        "trace": [
+          {
+            "order": 1,
+            "at_utc": "2026-12-30T15:53:11.220912+00:00",
+            "actor": "observer",
+            "phase": "initial",
+            "pid": 111,
+            "groups": 1,
+            "markers": 0
+          },
+          {
+            "order": 2,
+            "at_utc": "2026-12-30T15:53:11.227291+00:00",
+            "actor": "callback",
+            "phase": "before_guard",
+            "pid": 112
+          },
+          {
+            "order": 3,
+            "at_utc": "2026-12-30T15:53:11.227385+00:00",
+            "actor": "logout",
+            "phase": "before_guard",
+            "pid": 113
+          },
+          {
+            "order": 4,
+            "at_utc": "2026-12-30T15:53:11.229778+00:00",
+            "actor": "observer",
+            "phase": "both_before_guard",
+            "groups": 1,
+            "markers": 0
+          },
+          {
+            "order": 5,
+            "at_utc": "2026-12-30T15:53:11.229796+00:00",
+            "actor": "observer",
+            "phase": "release_logout"
+          },
+          {
+            "order": 6,
+            "at_utc": "2026-12-30T15:53:11.230528+00:00",
+            "actor": "logout",
+            "phase": "entered_transaction",
+            "pid": 113,
+            "txid": 975,
+            "isolation": "read committed"
+          },
+          {
+            "order": 7,
+            "at_utc": "2026-12-30T15:53:11.237373+00:00",
+            "actor": "logout",
+            "phase": "committed",
+            "pid": 113,
+            "txid": 975
+          },
+          {
+            "order": 8,
+            "at_utc": "2026-12-30T15:53:11.240375+00:00",
+            "actor": "observer",
+            "phase": "after_logout",
+            "groups": 1,
+            "markers": 1,
+            "active_bindings": 0,
+            "authenticated_sessions": 0
+          },
+          {
+            "order": 9,
+            "at_utc": "2026-12-30T15:53:11.240905+00:00",
+            "actor": "observer",
+            "phase": "release_callback"
+          },
+          {
+            "order": 10,
+            "at_utc": "2026-12-30T15:53:11.241570+00:00",
+            "actor": "callback",
+            "phase": "entered_transaction",
+            "pid": 112,
+            "txid": 977,
+            "isolation": "read committed"
+          },
+          {
+            "order": 11,
+            "at_utc": "2026-12-30T15:53:11.245098+00:00",
+            "actor": "callback",
+            "phase": "rejected_rolled_back",
+            "pid": 112,
+            "txid": 977
+          },
+          {
+            "order": 12,
+            "at_utc": "2026-12-30T15:53:11.248731+00:00",
+            "actor": "observer",
+            "phase": "after_callback",
+            "groups": 1,
+            "markers": 1,
+            "active_bindings": 0,
+            "authenticated_sessions": 0
+          },
+          {
+            "order": 13,
+            "at_utc": "2026-12-30T15:53:11.259252+00:00",
+            "actor": "observer",
+            "phase": "final_checks_complete"
+          }
+        ]
+      },
+      {
+        "case": "A9a",
+        "status": "PASS",
+        "started_utc": "2026-12-30T15:53:11.420535+00:00",
+        "finished_utc": "2026-12-30T15:53:11.629270+00:00",
+        "fixture": "pending_callback_no_group",
+        "expected": {
+          "active_group_count_for_revoked_sid": 0,
+          "authenticated_session_issued_for_s01": false,
+          "required_revocation_markers": [
+            {
+              "scope": "SID",
+              "issuer_id": "KC-A",
+              "client_id": "app-lab",
+              "sid": "S01"
+            }
+          ],
+          "django_session_states": {
+            "D-CANDIDATE": "NO_AUTHENTICATED_SESSION",
+            "D-NEW-S02": "AUTHENTICATED"
+          },
+          "access": {
+            "D-PENDING": "DENY",
+            "D-CANDIDATE": "DENY",
+            "D-NEW-S02": "ALLOW"
+          },
+          "revocation_marker_created_without_group": true,
+          "old_callback_authorization_outcome": "REJECTED",
+          "new_sid_login_outcome": "ACCEPTED"
+        },
+        "observed": {
+          "revocation_marker_created_without_group": true,
+          "django_session_states": {
+            "D-CANDIDATE": "NO_AUTHENTICATED_SESSION",
+            "D-NEW-S02": "AUTHENTICATED"
+          },
+          "old_callback_authorization_outcome": "REJECTED",
+          "authenticated_session_issued_for_s01": false,
+          "active_group_count_for_revoked_sid": 0,
+          "new_sid_login_outcome": "ACCEPTED",
+          "required_revocation_markers": [
+            {
+              "scope": "SID",
+              "issuer_id": "KC-A",
+              "client_id": "app-lab",
+              "sid": "S01"
+            }
+          ],
+          "access": {
+            "D-PENDING": "DENY",
+            "D-CANDIDATE": "DENY",
+            "D-NEW-S02": "ALLOW"
+          }
+        },
+        "protected_http": {
+          "D-PENDING": 403,
+          "D-CANDIDATE": 403,
+          "D-NEW-S02": 200
+        },
+        "callback_http": 403,
+        "control_http": 302,
+        "trace": [
+          {
+            "order": 1,
+            "at_utc": "2026-12-30T15:53:11.549330+00:00",
+            "actor": "observer",
+            "phase": "initial",
+            "pid": 114,
+            "groups": 0,
+            "markers": 0
+          },
+          {
+            "order": 2,
+            "at_utc": "2026-12-30T15:53:11.554882+00:00",
+            "actor": "callback",
+            "phase": "before_guard",
+            "pid": 115
+          },
+          {
+            "order": 3,
+            "at_utc": "2026-12-30T15:53:11.554984+00:00",
+            "actor": "logout",
+            "phase": "before_guard",
+            "pid": 116
+          },
+          {
+            "order": 4,
+            "at_utc": "2026-12-30T15:53:11.557227+00:00",
+            "actor": "observer",
+            "phase": "both_before_guard",
+            "groups": 0,
+            "markers": 0
+          },
+          {
+            "order": 5,
+            "at_utc": "2026-12-30T15:53:11.557243+00:00",
+            "actor": "observer",
+            "phase": "release_logout"
+          },
+          {
+            "order": 6,
+            "at_utc": "2026-12-30T15:53:11.558107+00:00",
+            "actor": "logout",
+            "phase": "entered_transaction",
+            "pid": 116,
+            "txid": 995,
+            "isolation": "read committed"
+          },
+          {
+            "order": 7,
+            "at_utc": "2026-12-30T15:53:11.566366+00:00",
+            "actor": "logout",
+            "phase": "committed",
+            "pid": 116,
+            "txid": 995
+          },
+          {
+            "order": 8,
+            "at_utc": "2026-12-30T15:53:11.569572+00:00",
+            "actor": "observer",
+            "phase": "after_logout",
+            "groups": 0,
+            "markers": 1,
+            "active_bindings": 0,
+            "authenticated_sessions": 0
+          },
+          {
+            "order": 9,
+            "at_utc": "2026-12-30T15:53:11.570885+00:00",
+            "actor": "observer",
+            "phase": "release_callback"
+          },
+          {
+            "order": 10,
+            "at_utc": "2026-12-30T15:53:11.571631+00:00",
+            "actor": "callback",
+            "phase": "entered_transaction",
+            "pid": 115,
+            "txid": 997,
+            "isolation": "read committed"
+          },
+          {
+            "order": 11,
+            "at_utc": "2026-12-30T15:53:11.574792+00:00",
+            "actor": "callback",
+            "phase": "rejected_rolled_back",
+            "pid": 115,
+            "txid": 997
+          },
+          {
+            "order": 12,
+            "at_utc": "2026-12-30T15:53:11.579640+00:00",
+            "actor": "observer",
+            "phase": "after_callback",
+            "groups": 0,
+            "markers": 1,
+            "active_bindings": 0,
+            "authenticated_sessions": 0
+          },
+          {
+            "order": 13,
+            "at_utc": "2026-12-30T15:53:11.629260+00:00",
+            "actor": "observer",
+            "phase": "final_checks_complete"
+          }
+        ]
+      }
+    ],
+    "limits": "Isolated Django/PostgreSQL. Verified contexts are synthetic. No live Keycloak, real user, signed token, browser or protocol checks."
+  },
+  "cleanup_confirmed": true,
+  "finished_utc": "2026-12-30T15:53:12.438739+00:00",
+  "status": "READY"
+}

@@ -41,10 +41,14 @@ desktop.ini
 /DU_LIEU_MAU/*
 !/DU_LIEU_MAU/N15_San_sang_WebAuthn/
 !/tmp/README.md
+!/tmp/check_a1_a2.py
 !/tmp/check_a3_a5.py
 !/tmp/check_a7.py
+!/tmp/check_a9b.py
 !/tmp/check_a10.py
 !/tmp/check_a11.py
+!/tmp/check_a12.py
+!/tmp/check_a13a.py
 !/tmp/check_a14.py
 !/tmp/check_a15.py
 !/tmp/check_a16.py

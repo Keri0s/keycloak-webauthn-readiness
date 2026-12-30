@@ -1,0 +1,73 @@
+{
+  "suite": "A1_A2",
+  "python": "3.12.10",
+  "django": "5.2.19",
+  "database": "postgresql",
+  "source_bundle_sha256": "e82dcd086c5550f4971f074f32e0984bc0514ca74091dc09374d00322334e135",
+  "cases": [
+    {
+      "case": "A1",
+      "started_at": "2026-12-30T15:31:06.834503+00:00",
+      "finished_at": "2026-12-30T15:31:09.204208+00:00",
+      "status": "PASS",
+      "observed": {
+        "callback_http": 302,
+        "new_group_count": 1,
+        "new_binding_count": 1,
+        "binding_matches": {
+          "issuer_id": "KC-A",
+          "client_id": "app-lab",
+          "subject": "SUB-A-U1",
+          "sid": "S01",
+          "user_id": "U1",
+          "django_session_ref": "D-NEW"
+        },
+        "django_session_states": {
+          "D-NEW": "AUTHENTICATED"
+        },
+        "access": {
+          "D-NEW": "ALLOW"
+        },
+        "protected_http": {
+          "D-NEW": 200
+        },
+        "resolved_user": {
+          "D-NEW": "U1"
+        },
+        "probe_data_cleaned": true
+      }
+    },
+    {
+      "case": "A2",
+      "started_at": "2026-12-30T15:31:09.204730+00:00",
+      "finished_at": "2026-12-30T15:31:11.558717+00:00",
+      "status": "PASS",
+      "observed": {
+        "callback_http": 302,
+        "session_key_rotated": true,
+        "old_django_session_deleted": true,
+        "active_binding_session_refs": [
+          "D-NEW"
+        ],
+        "active_binding_count_for_old_session": 0,
+        "django_session_states": {
+          "D-TEMP": "NO_AUTHENTICATED_SESSION",
+          "D-NEW": "AUTHENTICATED"
+        },
+        "access": {
+          "D-TEMP": "DENY",
+          "D-NEW": "ALLOW"
+        },
+        "protected_http": {
+          "D-TEMP": 403,
+          "D-NEW": 200
+        },
+        "resolved_user": {
+          "D-TEMP": null,
+          "D-NEW": "U1"
+        },
+        "probe_data_cleaned": true
+      }
+    }
+  ]
+}

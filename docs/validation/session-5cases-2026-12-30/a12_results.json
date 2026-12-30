@@ -1,0 +1,41 @@
+{
+  "case": "A12",
+  "started_at": "2026-12-30T15:31:15.386133+00:00",
+  "finished_at": "2026-12-30T15:31:17.776944+00:00",
+  "python": "3.12.10",
+  "django": "5.2.19",
+  "database": "postgresql",
+  "source_bundle_sha256": "b3b9f74d09df9a4912231c144c3ee982f6509acfa0b628cfb3f583926ea659b0",
+  "status": "PASS",
+  "observed": {
+    "login_outcome": "REJECTED",
+    "callback_http": 403,
+    "new_user_count": 0,
+    "new_external_identity_count": 0,
+    "linked_to_existing_user_by_email": false,
+    "existing_user_ids_unchanged": [
+      "U1",
+      "U2"
+    ],
+    "new_group_count": 0,
+    "new_binding_count": 0,
+    "authenticated_session_issued": false,
+    "django_session_states": {
+      "D-CANDIDATE": "NO_AUTHENTICATED_SESSION"
+    },
+    "access": {
+      "D-CANDIDATE": "DENY"
+    },
+    "protected_http": {
+      "D-CANDIDATE": 403
+    },
+    "resolved_user": {
+      "D-CANDIDATE": null
+    },
+    "positive_control_kc_b_u2": {
+      "callback_http": 302,
+      "protected_http": 200
+    },
+    "probe_data_cleaned": true
+  }
+}
