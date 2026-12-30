@@ -1,10 +1,18 @@
 # Keycloak WebAuthn Readiness
 
-Đồ án xây dựng bộ đánh giá mức sẵn sàng an ninh và lab kiểm chứng xác thực, quản lý phiên với Keycloak, Django và PostgreSQL. Tác giả: Trần Trung Hiếu.
+Đồ án xây dựng bộ đánh giá mức sẵn sàng an ninh và lab kiểm chứng xác thực, quản lý phiên với Keycloak, Django và PostgreSQL. Nhóm thực hiện: Nhóm 15 — Trần Trung Hiếu (`DH52300563`) và Đoàn Trịnh Hiếu (`DH52300541`).
 
-## Phiếu chấm lab ngày 22/12/2026: `31 / 37`
+## Cập nhật chốt cuối kỳ ngày 30/12/2026
 
-Phiếu hiện hành [phieu_cham_lab_2026-12-22-v2.csv](evidence/lab-scorecard/phieu_cham_lab_2026-12-22-v2.csv): `XT-02` 2→3 (WebAuthn bắt buộc cho quản trị viên Keycloak, tắt password grant của `admin-cli`, công cụ dùng service account chỉ đọc), `XT-03` 0→2 (brute force detection khóa tạm thời sau 5 lần sai, đã thử khóa thật), `NK-03` 0→1 (W32Time đồng bộ `time.windows.com`); 13 tiêu chí khác giữ điểm ngày 26/11. Bản v1 cùng ngày (`28/37`, chỉ có XT-02) và phiếu `27/37` ngày 26/11 là mốc lịch sử. Xem [báo cáo chấm 22/12](docs/validation/scorecard-recheck-2026-12-22/report.md).
+- **Phiếu chấm lab hiện hành (`31 / 37`):** [phieu_cham_lab_2026-12-30.csv](evidence/lab-scorecard/phieu_cham_lab_2026-12-30.csv). Đợt rà soát `XT-02` ngày 30/12 phát hiện realm `master` vẫn còn `recovery-admin` chỉ dùng mật khẩu (nên `XT-02 = 3` ở hai phiếu 22/12 chưa đủ căn cứ); sau khi xóa `admin` và `recovery-admin`, phiếu ngày 30/12 xác nhận `XT-02 = 3/3` và tổng `31 / 37` có đủ căn cứ ([biên bản đính chính XT-02](docs/validation/scorecard-recheck-2026-12-30/xt02.md)). Hai phiếu ngày 22/12 được giữ nguyên để truy vết.
+- **Kiểm thử tự động & CI:** `145 / 145` ca kiểm thử ngoại tuyến PASS ([summary.txt](docs/validation/offline-tests-2026-12-30/summary.txt)), chạy tự động trên Ubuntu / Python 3.12 qua [.github/workflows/tests.yml](.github/workflows/tests.yml).
+- **Kiểm thử bổ sung trên máy ảo Ubuntu (`8 / 8 PASS`, `V00–V07`):** Nhánh `trinh-hieu` đã gộp vào `main` (`bdd869c`, hiệu chỉnh đa nền tảng tại `c19c1d7`), bổ sung hỗ trợ Docker Linux (`extra_hosts: host-gateway`), cấu hình `OIDC_CA_BUNDLE`, tham số `${CADDY_BIND_HOST}` và sửa lỗi thiếu lệnh click ở ca `V07` trong `run_virtual_passkey.js`; lượt chạy [runs/20261230T122735Z/results-public.json](docs/validation/virtual-authenticator-2026-12-22/runs/20261230T122735Z/results-public.json) đạt `8 / 8` ca trên bộ xác thực ảo CDP (xem phụ lục Ubuntu tại [report.md](docs/validation/virtual-authenticator-2026-12-22/report.md)).
+- **Giao diện ứng dụng lab (`apps/lab`):** Hoàn thiện bộ template HTML nội bộ (`base.html`, `home.html`, `private.html`, `logged_out.html`, `login_retry.html`, `403.html`), không dùng tệp static ngoài, CDN hay JavaScript.
+- **Báo cáo cuối kỳ:** [docs/reports/Cuoi-ky-N15/](docs/reports/Cuoi-ky-N15/) (`BCCK_Nhom15_N15.docx`, `BCCK_Nhom15_N15.pdf`, `Thang-diem-16-tieu-chi-N15.docx`). Các tệp video demo nặng được loại trừ khỏi Git qua `.gitignore`.
+
+## Mốc lịch sử ngày 22/12/2026: `31 / 37` (đã đính chính căn cứ XT-02 ngày 30/12)
+
+Phiếu lịch sử [phieu_cham_lab_2026-12-22-v2.csv](evidence/lab-scorecard/phieu_cham_lab_2026-12-22-v2.csv): `XT-02` 2→3 *(lưu ý đính chính 30/12: còn `recovery-admin` chỉ mật khẩu nên chỉ có đủ căn cứ từ phiếu 30/12)*, `XT-03` 0→2 (brute force detection khóa tạm thời sau 5 lần sai, đã thử khóa thật), `NK-03` 0→1 (W32Time đồng bộ `time.windows.com`); 13 tiêu chí khác giữ điểm ngày 26/11. Bản v1 cùng ngày (`28/37`, chỉ có XT-02) và phiếu `27/37` ngày 26/11 là mốc lịch sử. Xem [báo cáo chấm 22/12](docs/validation/scorecard-recheck-2026-12-22/report.md).
 
 ## Kiểm thử lab live ngày 21/12/2026
 
@@ -103,8 +111,9 @@ CLI nhận phiếu CSV và catalog YAML; ô chưa chấm khác điểm 0. Bộ m
 Clone repository rồi chạy `docker compose up -d` chưa đủ vì lab yêu cầu CA nội bộ của Caddy phải tồn tại trước khi Keycloak khởi động, có tài khoản quản trị Keycloak 26, role PostgreSQL `lab_app`, cấu hình realm/flow/client khớp [inspection.json](docs/validation/passwordless-preflight/20261123T135327930466Z/inspection.json) và liên kết `ExternalIdentity`. Tham khảo thêm [infra/README.md](infra/README.md) và [apps/lab/README.md](apps/lab/README.md).
 
 ### Bước 1 — Yêu cầu hệ thống & tải mã nguồn
-- Máy Windows 10/11 hỗ trợ Docker Desktop (Linux containers, WSL2), Python `3.12`, Git, Microsoft Edge/Chrome và Windows Hello PIN (hoặc passkey authenticator tương thích).
+- Máy Windows 10/11 hỗ trợ Docker Desktop (Linux containers, WSL2) — hoặc Linux/Ubuntu với Docker Engine + Docker Compose plugin — cùng Python `3.12`, Git, Microsoft Edge/Chrome và passkey authenticator tương thích (Windows Hello PIN hoặc Chromium CDP Virtual Authenticator).
 - Đảm bảo trống các cổng local `9443` (Caddy), `15432` (`app-db`) và `18000` (Django lab).
+- *(Ghi chú cho Linux/Ubuntu: `infra/compose.yaml` đã cấu hình sẵn `extra_hosts: host.docker.internal:host-gateway` và `${CADDY_BIND_HOST:-127.0.0.1}:9443:9443`; thêm hai tên miền `*.readiness.test` vào `/etc/hosts`, cài CA vào hệ thống bằng `update-ca-certificates`, và dùng `apps/lab/.venv/bin/python` thay cho `apps\lab\.venv\Scripts\python.exe`.)*
 - Clone repository vào thư mục làm việc local:
 
 ```powershell
@@ -162,7 +171,7 @@ Copy-Item infra\.env.example infra\.env
    Import-Certificate -FilePath .\infra\.runtime\caddy-data\caddy\pki\authorities\local\root.crt -CertStoreLocation Cert:\LocalMachine\Root
    ```
 
-*(Ghi chú: Django đọc trực tiếp `infra/.runtime/caddy-data/caddy/pki/authorities/local/root.crt` qua `OIDC_CA_BUNDLE` trong `apps/lab/config/settings.py`; Keycloak container, `apps/ledger` và `inspect_keycloak.py` đọc `infra/.runtime/keycloak-trust/readiness-root.pem`.)*
+*(Ghi chú: `apps/lab/config/settings.py` ưu tiên đọc đường dẫn chứng chỉ từ biến môi trường `OIDC_CA_BUNDLE`, nếu không đặt sẽ tự động nạp `infra/.runtime/keycloak-trust/readiness-root.pem` và dự phòng về `infra/.runtime/caddy-data/caddy/pki/authorities/local/root.crt`; Keycloak container, `apps/ledger` và `inspect_keycloak.py` cùng đọc `infra/.runtime/keycloak-trust/readiness-root.pem`.)*
 
 ### Bước 5 — Khởi chạy DB, tạo admin Keycloak 26.8.2 rồi bật Keycloak
 Keycloak 26 sử dụng cơ chế bootstrap admin cho database mới khởi tạo (thay cho biến cũ `KEYCLOAK_ADMIN`). Thực hiện theo đúng thứ tự:
@@ -339,7 +348,7 @@ python -m pytest tests -q
 
 Sau khi kiểm tra nhanh đạt, chuyển xuống mục **Demo nghiệm thu SRS (NFR-03)** bên dưới để đăng ký passkey, đăng nhập `/private/` và mở dòng bằng chứng trong `apps/ledger`.
 
-> **Ranh giới trung thực (26/11/2026):** Hướng dẫn 9 bước ở trên được hoàn thiện bám sát cấu hình thực tế đang vận hành trên máy phát triển và dữ liệu `inspection.json`, nhưng quy trình dựng mới hoàn toàn này **chưa được chạy kiểm chứng lại trên một máy sạch độc lập** và chưa tự động hóa thành script cài đặt một chạm. Khi triển khai sang máy mới, nên chạy lại toàn bộ 9 bước, giữ nguyên phiếu trống `evidence/lab-scorecard/phieu_cham_lab_draft.csv` để chấm lại từ dữ liệu đo của máy mới.
+> **Ranh giới trung thực (30/12/2026):** Hướng dẫn 9 bước ở trên bám sát cấu hình thực tế đang vận hành và dữ liệu `inspection.json`. Nhóm đã triển khai chạy lại cụm lab cùng bộ kiểm thử xác thực ảo `V00–V07` (`8/8 PASS`) trên máy ảo Ubuntu độc lập ngày 30/12/2026, nhưng chưa hoàn tất biên bản dựng sạch đầy đủ cả 12 bước (gồm `inspect_keycloak.py` và kéo mở dòng `apps.ledger.cli`) trên một máy sạch sau thay đổi `D10`. Khi triển khai sang máy mới, nên chạy lại toàn bộ 9 bước và giữ nguyên phiếu trống `evidence/lab-scorecard/phieu_cham_lab_draft.csv` để chấm lại từ dữ liệu đo của máy mới.
 
 ## Demo nghiệm thu SRS (NFR-03)
 

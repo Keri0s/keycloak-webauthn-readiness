@@ -1,11 +1,12 @@
+from datetime import timedelta, timezone
+
 from django.http import HttpResponse
-from django.utils.html import format_html
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from .permissions import require_active_binding
 from .diagnostics import record_callback_rejection
-from .evidence import attach_binding_evidence
+from .evidence import attach_binding_evidence, reference
 
 from authlib.common.errors import AuthlibBaseError
 from django.conf import settings
@@ -23,7 +24,6 @@ import time
 from django.contrib.auth import logout as django_logout
 from django.db import DatabaseError
 from django.shortcuts import render
-from django.urls import reverse
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_POST
 
@@ -36,6 +36,9 @@ from django.views.decorators.csrf import csrf_exempt
 
 from .backchannel import verify_sid_logout_token
 from .services import process_verified_sid_logout
+
+
+VIETNAM_TZ = timezone(timedelta(hours=7))
 
 
 def callback_failure(request, code, *, claim="-", status=400):
@@ -53,11 +56,22 @@ def callback_failure(request, code, *, claim="-", status=400):
 @require_GET
 def private_page(request):
     binding = require_active_binding(request)
+    group = binding.group
+    session_ref_short = (
+        f"{reference(group.issuer, group.client_id, group.sid)[:10]}…"
+    )
+    session_expires_vn = binding.expires_at.astimezone(
+        VIETNAM_TZ,
+    ).strftime("%H:%M:%S %d/%m/%Y")
 
     response = render(
         request,
         "authn/private.html",
-        {"lab_user": binding.user},
+        {
+            "lab_user": binding.user,
+            "session_ref_short": session_ref_short,
+            "session_expires_vn": session_expires_vn,
+        },
     )
     return attach_binding_evidence(response, binding)
 
@@ -181,25 +195,13 @@ def oidc_logged_out(request):
 
     request.session.flush()
 
-    return HttpResponse(
-        format_html(
-            "<h1>Đã đăng xuất khỏi ứng dụng</h1>"
-            '<a href="{}">Đăng nhập lại</a>',
-            reverse("oidc_login"),
-        ),
-    )
+    return render(request, "authn/logged_out.html")
 
 # When logout and choose "back to application"
 @never_cache
 @require_GET
 def home(request):
-    return HttpResponse(
-        format_html(
-            "<h1>Readiness Lab</h1>"
-            '<a href="{}">Đăng nhập</a>',
-            reverse("oidc_login"),
-        ),
-    )
+    return render(request, "authn/home.html")
 
 #Ghep noi voi endpoint
 @csrf_exempt

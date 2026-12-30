@@ -1,22 +1,21 @@
-<!doctype html>
-<html lang="vi">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+{% extends "authn/base.html" %}
+
+{% block extra_head %}
   <meta name="referrer" content="no-referrer">
-  <title>Đăng nhập chưa hoàn tất</title>
-</head>
-<body>
-  <main>
-    {% if expired %}
-    <h1>Lượt đăng nhập đã hết thời gian</h1>
-    <p>Hãy bắt đầu lượt đăng nhập mới để tiếp tục.</p>
-    {% else %}
-    <h1>Đăng nhập chưa hoàn tất</h1>
-    <p>Ứng dụng chưa xác minh được lượt đăng nhập này. Bạn có thể bắt đầu lại bên dưới.</p>
-    {% endif %}
-    <p><a href="{% url 'oidc_login' %}">Bắt đầu đăng nhập lại</a></p>
-    <p>Mã hỗ trợ: <code>{{ reference }}</code></p>
-  </main>
-</body>
-</html>
+{% endblock %}
+
+{% block title %}Đăng nhập chưa hoàn tất{% endblock %}
+
+{% block content %}
+  {% if expired %}
+  <h1>Lượt đăng nhập đã hết thời gian</h1>
+  <p class="lead">Hãy bắt đầu lượt đăng nhập mới để tiếp tục.</p>
+  {% else %}
+  <h1>Đăng nhập chưa hoàn tất</h1>
+  <p class="lead">Ứng dụng chưa xác minh được lượt đăng nhập này. Bạn có thể bắt đầu lại bên dưới.</p>
+  {% endif %}
+  <div class="actions">
+    <a class="btn btn-primary" href="{% url 'oidc_login' %}">Bắt đầu đăng nhập lại</a>
+  </div>
+  <p class="support-ref">Mã hỗ trợ: <code>{{ reference }}</code></p>
+{% endblock %}

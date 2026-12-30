@@ -1,16 +1,36 @@
-<!doctype html>
-<html lang="vi">
-<head>
-    <meta charset="utf-8">
-    <title>Trang được bảo vệ</title>
-</head>
-<body>
-    <h1>Trang được bảo vệ</h1>
-    <p>Xin chào, {{ lab_user.get_username }}.</p>
+{% extends "authn/base.html" %}
 
-    <form method="post" action="{% url 'oidc_logout' %}">
-        {% csrf_token %}
-        <button type="submit">Đăng xuất</button>
-    </form>
-</body>
-</html>
+{% block title %}Trang được bảo vệ{% endblock %}
+
+{% block content %}
+<h1>Trang được bảo vệ</h1>
+<p class="lead">Xin chào, {{ lab_user.get_username }}.</p>
+
+<section class="info-box" aria-labelledby="session-info-heading">
+  <h2 id="session-info-heading" class="info-title">Thông tin phiên</h2>
+  <dl class="info-list">
+    <div class="info-row">
+      <dt>Tài khoản</dt>
+      <dd>{{ lab_user.get_username }}</dd>
+    </div>
+    <div class="info-row">
+      <dt>Mã đối chiếu phiên</dt>
+      <dd><code>{{ session_ref_short }}</code></dd>
+    </div>
+    <div class="info-row">
+      <dt>Phiên hết hạn lúc</dt>
+      <dd>
+        <div>{{ session_expires_vn }}</div>
+        <div class="meta-note">Thời hạn tuyệt đối 15 phút kể từ lúc đăng nhập</div>
+      </dd>
+    </div>
+  </dl>
+</section>
+
+<div class="actions">
+  <form method="post" action="{% url 'oidc_logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-logout">Đăng xuất</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "authn/base.html" %}
+
+{% block title %}Readiness Lab{% endblock %}
+
+{% block content %}
+<h1>Readiness Lab</h1>
+<p class="lead">Ứng dụng mẫu kết nối Keycloak qua OpenID Connect với PKCE để kiểm chứng xác thực mạnh WebAuthn/FIDO2 và quản lý phiên.</p>
+<div class="actions">
+  <a class="btn btn-primary" href="{% url 'oidc_login' %}">Đăng nhập</a>
+</div>
+{% endblock %}

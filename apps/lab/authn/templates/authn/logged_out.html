@@ -1,0 +1,11 @@
+{% extends "authn/base.html" %}
+
+{% block title %}Đã đăng xuất khỏi ứng dụng{% endblock %}
+
+{% block content %}
+<h1>Đã đăng xuất khỏi ứng dụng</h1>
+<p class="lead">Phiên làm việc của bạn trên ứng dụng lab đã được kết thúc.</p>
+<div class="actions">
+  <a class="btn btn-primary" href="{% url 'oidc_login' %}">Đăng nhập lại</a>
+</div>
+{% endblock %}

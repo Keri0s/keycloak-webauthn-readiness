@@ -63,3 +63,10 @@ desktop.ini
 /docs/validation/virtual-authenticator-2026-12-22/run_virtual_passkey.js.bak*
 /docs/validation/virtual-authenticator-2026-12-22/runs/*/results.json
 /docs/validation/virtual-authenticator-2026-12-22/runs/*/*.png
+
+# Large video files (keep local, do not commit/push).
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.webm

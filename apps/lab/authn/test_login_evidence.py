@@ -14,7 +14,8 @@ class LoginEvidenceTests(SimpleTestCase):
         group = SimpleNamespace(issuer="https://synthetic.test/realm", client_id="test-app",
                                 sid="synthetic-secret-sid", subject="synthetic-subject")
         binding = SimpleNamespace(group=group, user=object(),
-                                  created_at=datetime(2026, 11, 23, tzinfo=timezone.utc))
+                                  created_at=datetime(2026, 11, 23, tzinfo=timezone.utc),
+                                  expires_at=datetime(2026, 11, 23, 0, 15, tzinfo=timezone.utc))
         with patch("authn.views.require_active_binding", return_value=binding) as guard, \
                 patch("authn.views.render", return_value=HttpResponse("synthetic page")):
             response = private_page(RequestFactory().get("/private/"))
