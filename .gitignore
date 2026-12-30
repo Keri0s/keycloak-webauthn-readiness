@@ -58,3 +58,8 @@ desktop.ini
 # Other course material and exported duplicates (not part of N15).
 /DoAnPhanTichTKHTTT/
 /docs/reports/BCGK_Nhom15_N15.pdf
+
+# Local WebAuthn validation artifacts; keep sanitized public evidence tracked.
+/docs/validation/virtual-authenticator-2026-12-22/run_virtual_passkey.js.bak*
+/docs/validation/virtual-authenticator-2026-12-22/runs/*/results.json
+/docs/validation/virtual-authenticator-2026-12-22/runs/*/*.png
