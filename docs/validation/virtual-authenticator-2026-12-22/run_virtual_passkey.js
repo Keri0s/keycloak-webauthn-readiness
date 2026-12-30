@@ -253,6 +253,7 @@ async function appLogout(page, label) {
     let reachedApp = false;
     page.on('response', (r) => { if (r.url().startsWith(`${APP}/private/`) && r.status() === 200) reachedApp = true; });
     const failClicked = Date.now();
+    await failBtn.el.click({ noWaitAfter: true, timeout: 10000 });
     // UV=false làm virtual authenticator treo yêu cầu (quan sát 21/12). Gỡ authenticator sau 3 s,
     // mô phỏng thiết bị bị rút giữa chừng để trình duyệt trả NotAllowedError về trang Keycloak.
     if (args.includes('--abort-authenticator')) {
