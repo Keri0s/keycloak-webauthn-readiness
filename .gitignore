@@ -54,3 +54,9 @@ desktop.ini
 !/docs/ROADMAP.md
 !/docs/truy_vet.csv
 !/docs/reports/
+
+# Local WebAuthn validation artifacts; keep sanitized public evidence tracked.
+/docs/validation/virtual-authenticator-2026-12-22/run_virtual_passkey.js.bak*
+/docs/validation/virtual-authenticator-2026-12-22/runs/*/results.json
+/docs/validation/virtual-authenticator-2026-12-22/runs/*/*.png
+/docs/validation/passwordless-preflight/*/inspection.json
