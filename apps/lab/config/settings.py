@@ -151,7 +151,19 @@ OIDC_ISSUER = os.environ["OIDC_ISSUER"]
 OIDC_CLIENT_ID = os.environ["OIDC_CLIENT_ID"]
 OIDC_CLIENT_SECRET = os.environ["OIDC_CLIENT_SECRET"]
 
-OIDC_CA_BUNDLE = str(BASE_DIR / ".runtime/certs/caddy-root.crt")
+DEFAULT_OIDC_CA_BUNDLE = (
+    BASE_DIR.parent.parent
+    / "infra/.runtime/keycloak-trust/readiness-root.pem"
+)
+LEGACY_OIDC_CA_BUNDLE = (
+    BASE_DIR.parent.parent
+    / "infra/.runtime/caddy-data/caddy/pki/authorities/local/root.crt"
+)
+OIDC_CA_BUNDLE = os.environ.get("OIDC_CA_BUNDLE") or str(
+    DEFAULT_OIDC_CA_BUNDLE
+    if DEFAULT_OIDC_CA_BUNDLE.exists()
+    else LEGACY_OIDC_CA_BUNDLE
+)
 
 # Giới hạn 1 phiên là 15p
 OIDC_APP_SESSION_AGE = 15 * 60

@@ -6,7 +6,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "9443:9443"
+      - "${CADDY_BIND_HOST:-127.0.0.1}:9443:9443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./.runtime/caddy-data:/data
