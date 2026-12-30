@@ -283,7 +283,7 @@ Trong Keycloak Admin Console (`https://auth.readiness.test:9443/admin/master/con
    .\.venv\Scripts\python.exe manage.py check
    ```
 
-4. Liên kết `ExternalIdentity` cho `lab-user-01` với tài khoản không có mật khẩu nội bộ (thay `<KEYCLOAK_USER_SUB_UUID>` bằng UUID của user `lab-user-01` lấy ở Bước 7; tham khảo [tmp/link_lab_user.py](tmp/link_lab_user.py)):
+4. Liên kết `ExternalIdentity` cho `lab-user-01` với tài khoản không có mật khẩu nội bộ (thay `<KEYCLOAK_USER_SUB_UUID>` bằng UUID của user `lab-user-01` lấy ở Bước 7; mã đầy đủ nằm trong khối lệnh dưới đây):
 
 ```powershell
 $linkScript = @'

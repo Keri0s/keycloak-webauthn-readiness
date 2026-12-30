@@ -1,0 +1,13 @@
+﻿Thoi diem: 2026-12-30 12:54:59 +07:00
+May: Windows, Python 3.12.10
+=== python -m pytest tests -q
+81 passed in 1.07s
+=== unittest apps/ledger/tests
+Ran 25 tests in 0.028s
+OK
+=== unittest infra/passwordless
+Ran 25 tests in 0.004s
+OK
+=== manage.py test authn.test_oidc_recovery authn.test_login_evidence authn.test_no_local_password
+Ran 14 tests in 0.019s
+OK

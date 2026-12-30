@@ -2,9 +2,18 @@
 
 - **Yêu cầu (SRS 3.2, FR-08):** *"Cơ sở dữ liệu và nhật ký không có trường khóa riêng của passkey."* (Mức: Bắt buộc)
 - **Phương thức kiểm tra theo SRS:** `Rà soát`
-- **Trạng thái hiện tại:** `Đã rà có giới hạn` (theo báo cáo ngày 23/11/2026)
+- **Trạng thái hiện tại:** `Đã rà có giới hạn` (rà lại ngày 21/12/2026, cập nhật 30/12/2026)
 
-## Bằng chứng hiện có
+## Cập nhật tháng 12/2026
+- Rà lại ngày 21/12 ([`live-smoke-2026-12-21/report.md`](../../docs/validation/live-smoke-2026-12-21/report.md), kết quả trong [`fr08-rerun/`](../../docs/validation/live-smoke-2026-12-21/fr08-rerun/)):
+  - `audit_fr08_exports.py`: 70 tệp JSON/JSONL/CSV, `flagged_paths=[]`.
+  - `audit_fr08_logs.py`: log Keycloak 484 dòng, Caddy 388 dòng, 0 marker.
+  - `audit_fr08.py`: 73 cột schema; 25 session, 20 giải mã được, 0 marker; 5 session `BadSignature` còn lại; verdict `PARTIAL_REVIEW_NOT_FULL_FR08_PASS`.
+- Từ 22/12, công cụ đọc Keycloak dùng tài khoản dịch vụ chỉ đọc; secret nhập qua ô ẩn hoặc biến môi trường, không ghi vào tệp.
+- 25 tests của `infra/passwordless` PASS ngày 30/12: [`offline-tests-2026-12-30/summary.txt`](../../docs/validation/offline-tests-2026-12-30/summary.txt).
+- Giới hạn giữ nguyên: bộ dò heuristic, không kiểm tra volume ngoài project hoặc log đã xoay; nguyên nhân 5 session `BadSignature` chưa xác định.
+
+## Bằng chứng tháng 11/2026 (lịch sử)
 - Báo cáo tổng hợp FR-08: [`docs/validation/fr08-2026-11-23/report.md`](../../docs/validation/fr08-2026-11-23/report.md) và [`app-audit.json`](../../docs/validation/fr08-2026-11-23/app-audit.json).
   - DB ứng dụng: 73 cột schema không có cột khóa riêng passkey; 16/21 session giải mã không có marker.
   - 5 session `BadSignature`: [`session-review.md`](../../docs/validation/fr08-2026-11-23/session-review.md) — đã đọc JSON nén, không thấy marker khóa riêng (chưa rõ nguyên nhân chữ ký lỗi).

@@ -36,7 +36,6 @@ desktop.ini
 /docs/*
 !/docs/README.md
 !/docs/validation/
-/evidence/nghiem_thu.md
 
 # Publish only the sample dataset used by this application.
 /DU_LIEU_MAU/*
@@ -54,3 +53,5 @@ desktop.ini
 !/docs/ROADMAP.md
 !/docs/truy_vet.csv
 !/docs/reports/
+# Working drafts of reports (outlines) are not published.
+/docs/reports/*dan-y*

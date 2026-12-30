@@ -1,0 +1,49 @@
+name: Offline tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            apps/lab/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r apps/lab/requirements.txt
+
+      - name: Readiness (FR-01..FR-03)
+        run: python -m pytest tests -q -p no:cacheprovider
+
+      - name: Evidence ledger (FR-06, FR-07, NFR-04)
+        run: python -m unittest discover -s apps/ledger/tests -t . -v
+
+      - name: Keycloak inspection and FR-08 audit tools
+        run: python -m unittest discover -s infra/passwordless -p "test_*.py" -v
+
+      - name: Django lab app (offline, no database)
+        # Dummy values only; these tests use SimpleTestCase and do not reach Keycloak or PostgreSQL.
+        env:
+          DJANGO_SECRET_KEY: ci-only-not-a-secret
+          LAB_DB_PASSWORD: ci-only
+          OIDC_ISSUER: https://auth.readiness.test:9443/realms/webauthn-lab
+          OIDC_CLIENT_ID: app-lab
+          OIDC_CLIENT_SECRET: ci-only
+        run: python apps/lab/manage.py test authn.test_oidc_recovery authn.test_login_evidence authn.test_no_local_password -v 2

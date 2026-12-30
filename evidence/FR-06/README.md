@@ -2,9 +2,16 @@
 
 - **Yêu cầu (SRS 3.2, FR-06):** *"Mỗi lần đăng ký hoặc đăng nhập thành công tạo một dòng: thời điểm, kết quả thành công, mã thông tin xác thực."* (Mức: Bắt buộc)
 - **Phương thức kiểm tra theo SRS:** `Kiểm thử`
-- **Trạng thái hiện tại:** `Đã quan sát` (đã kéo 67 dòng live về sổ CSV + chạy kiểm thử "đăng nhập → có dòng mới" và kiểm tra chống trùng + 13 unit test offline PASS)
+- **Trạng thái hiện tại:** `Đã quan sát` (cập nhật 30/12/2026)
 
-## Bằng chứng hiện có
+## Cập nhật tháng 12/2026
+- Sổ [`so_bang_chung.csv`](../ledger/so_bang_chung.csv) có **124 dòng** (SHA-256 `111c9175f56104ed1f757b18f457fa85ebf67c7bec6f1d59059ed2c25a0f7d2e`) sau 10 lượt pull trong [`pull-log.jsonl`](../ledger/pull-log.jsonl). Lượt cuối lúc 10:22:27Z ngày 22/12 dùng tài khoản dịch vụ chỉ đọc `lab-evidence-reader` (`client_credentials`): fetched 51, added 10, duplicates 41.
+- Từ 22/12, `apps/ledger` phân loại mỗi dòng bằng `evidence_class` khi đọc, không sửa CSV. `python -m apps.ledger.cli summary`: 6 `passkey_registration_success`, 45 `passkey_login_success`, 19 `passkey_login_failure`, 7 `webauthn_2fa_login_success`, 7 `other_login_success`, 40 `other_failure`. Dòng `LOGIN` kết thúc lượt mật khẩu + đăng ký (không có assertion passkey) được xếp `other_login_success`, không tính FR-06. Quy tắc: [`apps/ledger/README.md`](../../apps/ledger/README.md).
+- Đối chiếu dòng sổ với ca V02, V05 ngày 22/12: [`virtual-authenticator-2026-12-22/report.md`](../../docs/validation/virtual-authenticator-2026-12-22/report.md) mục "Đối chiếu sổ bằng chứng".
+- 25 unit test của `apps/ledger` (gồm `test_classify.py`) PASS ngày 30/12: [`offline-tests-2026-12-30/summary.txt`](../../docs/validation/offline-tests-2026-12-30/summary.txt).
+- Giới hạn: Keycloak giữ sự kiện 7 ngày; sự kiện sau lượt pull 22/12 chưa được đưa vào sổ.
+
+## Bằng chứng tháng 11/2026 (lịch sử)
 - Báo cáo sổ bằng chứng live (Mục A–B): [`docs/validation/ledger-2026-11-23/report.md`](../../docs/validation/ledger-2026-11-23/report.md).
 - Sổ bằng chứng thực tế: [`evidence/ledger/so_bang_chung.csv`](../ledger/so_bang_chung.csv) (67 dòng; SHA-256 `fca424aaf19fd59fc2ad9a759aaac685c103c0687fb5dd9c2d19a58192bae80f`) và [`evidence/ledger/pull-log.jsonl`](../ledger/pull-log.jsonl) (5 lần pull).
   - 2 dòng `UPDATE_CREDENTIAL` (`registration`/`success`) cho `lab-user-01` (`dndRW6XS6qIJg61vLgTUVw` ngày 22/11 và `gGCUOjoWoGQwWgLe3SMDow` ngày 23/11 09:47).
