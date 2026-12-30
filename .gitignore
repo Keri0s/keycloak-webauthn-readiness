@@ -55,3 +55,6 @@ desktop.ini
 !/docs/reports/
 # Working drafts of reports (outlines) are not published.
 /docs/reports/*dan-y*
+# Other course material and exported duplicates (not part of N15).
+/DoAnPhanTichTKHTTT/
+/docs/reports/BCGK_Nhom15_N15.pdf
