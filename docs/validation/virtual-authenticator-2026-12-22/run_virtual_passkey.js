@@ -61,7 +61,9 @@ async function credentials(cdp, authenticatorId) {
 
 function linkDjangoUser(subject) {
   const root = path.resolve(__dirname, '..', '..', '..');
-  const py = path.join(root, 'apps', 'lab', '.venv', 'bin', 'python');
+  const py = process.platform === 'win32'
+    ? path.join(root, 'apps', 'lab', '.venv', 'Scripts', 'python.exe')
+    : path.join(root, 'apps', 'lab', '.venv', 'bin', 'python');
   const linkScript = path.join(__dirname, 'link_user.py');
   const code = `exec(compile(open(${JSON.stringify(linkScript)}, encoding='utf-8').read(), 'link_user.py', 'exec'))`;
   return execFileSync(py, ['manage.py', 'shell', '-c', code], {

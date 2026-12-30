@@ -127,7 +127,6 @@ STATIC_URL = 'static/'
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
-
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
@@ -169,7 +168,6 @@ OIDC_CA_BUNDLE = os.environ.get("OIDC_CA_BUNDLE") or str(
 OIDC_APP_SESSION_AGE = 15 * 60
 
 OIDC_REDIRECT_URI = "https://app.readiness.test:9443/auth/callback/"
-
 
 
 def omit_callback_log(record):
