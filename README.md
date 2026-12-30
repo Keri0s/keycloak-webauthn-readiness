@@ -8,7 +8,7 @@
 - **Kiểm thử tự động & CI:** `145 / 145` ca kiểm thử ngoại tuyến PASS ([summary.txt](docs/validation/offline-tests-2026-12-30/summary.txt)), chạy tự động trên Ubuntu / Python 3.12 qua [.github/workflows/tests.yml](.github/workflows/tests.yml).
 - **Kiểm thử bổ sung trên máy ảo Ubuntu (`8 / 8 PASS`, `V00–V07`):** Nhánh `trinh-hieu` đã gộp vào `main` (`bdd869c`, hiệu chỉnh đa nền tảng tại `c19c1d7`), bổ sung hỗ trợ Docker Linux (`extra_hosts: host-gateway`), cấu hình `OIDC_CA_BUNDLE`, tham số `${CADDY_BIND_HOST}` và sửa lỗi thiếu lệnh click ở ca `V07` trong `run_virtual_passkey.js`; lượt chạy [runs/20261230T122735Z/results-public.json](docs/validation/virtual-authenticator-2026-12-22/runs/20261230T122735Z/results-public.json) đạt `8 / 8` ca trên bộ xác thực ảo CDP (xem phụ lục Ubuntu tại [report.md](docs/validation/virtual-authenticator-2026-12-22/report.md)).
 - **Giao diện ứng dụng lab (`apps/lab`):** Hoàn thiện bộ template HTML nội bộ (`base.html`, `home.html`, `private.html`, `logged_out.html`, `login_retry.html`, `403.html`), không dùng tệp static ngoài, CDN hay JavaScript.
-- **Báo cáo cuối kỳ:** [docs/reports/Cuoi-ky-N15/](docs/reports/Cuoi-ky-N15/) (`BCCK_Nhom15_N15.docx`, `BCCK_Nhom15_N15.pdf`, `Thang-diem-16-tieu-chi-N15.docx`). Các tệp video demo nặng được loại trừ khỏi Git qua `.gitignore`.
+- **Báo cáo cuối kỳ:** [docs/reports/Cuoi-ky-N15/](docs/reports/Cuoi-ky-N15/) (`BCCK_Nhom15_N15.docx`, `BCCK_Nhom15_N15.pdf`, `Thang-diem-16-tieu-chi-N15.docx`). Video demo cuối kỳ (`CuoiKy_Nhom15_N15.mp4`) nộp kèm thư mục cuối kỳ và được loại trừ khỏi Git qua `.gitignore`.
 
 ## Mốc lịch sử ngày 22/12/2026: `31 / 37` (đã đính chính căn cứ XT-02 ngày 30/12)
 
